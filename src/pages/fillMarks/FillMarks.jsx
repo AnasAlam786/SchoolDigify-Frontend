@@ -56,7 +56,7 @@ function FillMarks() {
 
             if (!response.ok) {
                 throw new Error(
-                    response.error || "Failed to fetch subjects and exams"
+                    data.error || "Failed to fetch subjects and exams"
                 );
             }
 

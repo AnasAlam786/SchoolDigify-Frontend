@@ -68,7 +68,9 @@ function StudentContent({ student, siblings, handleSiblingClick }) {
             <DetailCard
               icon="fas fa-layer-group"
               label="Admission Class (Session)"
-              value={`${student.Admission_Class ?? ""} (${student.admission_session_id ?? ""})`}
+              value={student.Admission_Class
+                ? `${student.Admission_Class} (${student.admission_session_id ?? ""})`
+                : undefined}
               color="purple"
             />
 

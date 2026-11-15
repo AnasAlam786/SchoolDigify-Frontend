@@ -23,7 +23,7 @@ function IDCard() {
 
     const [selectedClass, setSelectedClass] = useState("");
     const [search, setSearch] = useState("");
-    const [showOnlyImages, setshowOnlyImages] = useState(true);
+    const [showOnlyImages, setshowOnlyImages] = useState(false);
 
     const [selectedStudents, setSelectedStudents] = useState(new Set());
 
@@ -161,8 +161,11 @@ function IDCard() {
 
         mainPageStates = <InitialState />;
     }
-    else if (Array.isArray(StudentsIDCardData) && StudentsIDCardData.length === 0) {
-        mainPageStates = <NoStudentsState />;
+    else if (Array.isArray(StudentsIDCardData) && filteredStudents.length === 0) {
+        mainPageStates = <NoStudentsState resetFilters={() => {
+            setSearch('');
+            setshowOnlyImages(false);
+        }} />;
     }
     else {
         mainPageStates = (

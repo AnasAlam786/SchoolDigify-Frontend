@@ -15,22 +15,28 @@ function InitialState() {
     )
 }
 
-function NoStudentsState() {
+function NoStudentsState({ resetFilters }) {
     return (
         <div className="mt-5 flex flex-col items-center justify-center py-16 px-4 text-center glass-card rounded-2xl border border-white/5">
             <div
                 className="w-24 h-24 mb-6 rounded-full bg-gradient-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center animate-gentle-bounce">
                 <i className="fas fa-user-slash text-4xl text-blue-300"></i>
             </div>
+
             <h3 className="text-2xl font-bold text-white mb-2">No students found</h3>
-            <p className="text-gray-400 mb-8 max-w-md">This class doesn't have any students yet. Add a new student to
-                start creating ID cards.</p>
-            <a href="/admission"
-                className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg hover:shadow-blue-500/30 transform hover:-translate-y-1">
-                <i className="fas fa-plus-circle"></i>
-                <span>Add Student</span>
-                <i className="fas fa-arrow-right"></i>
-            </a>
+
+            <p className="text-gray-400 mb-8 max-w-md">
+                No students match your current filters. Try adjusting or resetting your filters to see more students.
+            </p>
+
+            <button
+                onClick={resetFilters}
+                className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg hover:shadow-blue-500/30 transform hover:-translate-y-1"
+            >
+                <i className="fas fa-filter-circle-xmark"></i>
+                <span>Reset Filters</span>
+                <i className="fas fa-rotate-left"></i>
+            </button>
         </div>
     )
 }

@@ -29,8 +29,10 @@ function MainContent() {
                     </div>
                 </div>
 
-                <div className="gap-10 flex justify-center">
-                    <LoginCard />
+                <div className="gap-10 flex justify-center w-full">
+                    <div className="w-full max-w-md">
+                        <LoginCard />
+                    </div>
                 </div>
             </div>
         </main>

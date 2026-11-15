@@ -62,7 +62,7 @@ function LoginCard() {
         <div className="login-card bg-gradient-to-br from-gray-900/80 to-gray-900/40 backdrop-blur-xl rounded-2xl border border-gray-800/50 overflow-hidden">
             <div className="h-1 bg-gradient-to-r from-primary via-accent to-secondary" />
 
-            <div className="px-20 py-10">
+            <div className="px-6 py-10">
                 <div className="text-center mb-8">
                     <div className="w-16 h-16 bg-gradient-to-br from-primary/20 to-accent/20 rounded-full flex items-center justify-center mx-auto mb-4">
                         <i className="fas fa-lock text-primary text-2xl" />
