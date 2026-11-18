@@ -2,13 +2,15 @@ import React, { useState, useEffect } from 'react';
 import FormField from '../components/FormField';
 import { apiPost } from '../../../api/api';
 
-function AcedamicInfo({ form, setForm, classes, studentID, errors, sessionYears, hasOtherSessions, handleInputChange, getClassName }) {
+function AcademicInfo({ form, setForm, classes, studentID, errors, sessionYears, hasOtherSessions, handleInputChange, getClassName, requiredFields }) {
 
 
     const [rollText, setRollText] = useState('');
     const [original] = useState({
         ROLL: form.ROLL,
         class_id: form.class_id,
+        admission_session_id: form.admission_session_id,
+        admission_class_id: form.admission_class_id,
         SR: form.SR,
         ADMISSION_NO: form.ADMISSION_NO
     });
@@ -166,7 +168,7 @@ function AcedamicInfo({ form, setForm, classes, studentID, errors, sessionYears,
                                     name="admitted_as_new"
                                     // value="old"
                                     checked={form.admitted_as_new === false}
-                                    onChange={() => setForm((state) => ({ ...state, admitted_as_new: false }))}
+                                    onChange={() => setForm((state) => ({ ...state, admitted_as_new: false, admission_session_id: "", admission_class_id: "" }))}
                                     className="peer hidden"
                                 />
                                 <div className="peer-checked:bg-gradient-to-r peer-checked:from-emerald-600/20 peer-checked:to-green-600/20 peer-checked:border-emerald-500/50 peer-checked:text-emerald-400 p-4 sm:p-5 rounded-xl border-2 border-gray-800 hover:border-gray-700 transition-all duration-300">
@@ -208,7 +210,12 @@ function AcedamicInfo({ form, setForm, classes, studentID, errors, sessionYears,
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                <FormField id="admission_session_id" label="Admission Session" required error={errors.admission_session_id}>
+                <FormField id="admission_session_id" label="Admission Session" required={requiredFields.includes("admission_session_id")} error={errors.admission_session_id}
+                    labelHint={
+                        original.admission_session_id && String(form.admission_session_id) !== String(original.admission_session_id)
+                            ? `Original: ${sessionYears.find((session) => String(session.id) === String(original.admission_session_id))?.label ?? original.admission_session_id}`
+                            : null
+                    }>
                     <div className="relative">
                         <select
                             id="admission_session_id"
@@ -230,7 +237,12 @@ function AcedamicInfo({ form, setForm, classes, studentID, errors, sessionYears,
                     </div>
                 </FormField>
 
-                <FormField id="admission_class_id" label="Admission Class" required error={errors.admission_class_id}>
+                <FormField id="admission_class_id" label="Admission Class" required={requiredFields.includes("admission_class_id")} error={errors.admission_class_id}
+                    labelHint={
+                        original.admission_class_id && String(form.admission_class_id) !== String(original.admission_class_id)
+                            ? `Original: ${getClassName(original.admission_class_id) || original.admission_class_id}`
+                            : null
+                    }>
                     <div className="relative">
                         <select
                             id="admission_class_id"
@@ -251,7 +263,7 @@ function AcedamicInfo({ form, setForm, classes, studentID, errors, sessionYears,
                     </div>
                 </FormField>
 
-                <FormField id="class_id" label="Current Class" required error={errors.class_id}
+                <FormField id="class_id" label="Current Class" required={requiredFields.includes("class_id")} error={errors.class_id}
                     labelHint={
                         form.class_id !== original.class_id ? `Original: ${getClassName(original.class_id)}` : null
                     }>
@@ -288,7 +300,7 @@ function AcedamicInfo({ form, setForm, classes, studentID, errors, sessionYears,
 
                 </FormField>
 
-                <FormField id="ROLL" label="Roll No" required error={errors.ROLL}
+                <FormField id="ROLL" label="Roll No" required={requiredFields.includes("ROLL")} error={errors.ROLL} 
                     labelHint={
                         form.ROLL !== original.ROLL ? `Original: ${original.ROLL}` : null
                     }>
@@ -311,7 +323,7 @@ function AcedamicInfo({ form, setForm, classes, studentID, errors, sessionYears,
                     </div>
                 </FormField>
 
-                <FormField id="SR" label="SR No." required error={errors.SR}
+                <FormField id="SR" label="SR No." required={requiredFields.includes("SR")} error={errors.SR}
                     labelHint={
                         form.SR !== original.SR ? `Original: ${original.SR}` : null
                     }>
@@ -331,7 +343,7 @@ function AcedamicInfo({ form, setForm, classes, studentID, errors, sessionYears,
                     </div>
                 </FormField>
 
-                <FormField id="ADMISSION_NO" label="Admission No." required error={errors.ADMISSION_NO}
+                <FormField id="ADMISSION_NO" label="Admission No." required={requiredFields.includes("ADMISSION_NO")} error={errors.ADMISSION_NO}
                     labelHint={
                         form.ADMISSION_NO !== original.ADMISSION_NO ? `Original: ${original.ADMISSION_NO}` : null
                     }>
@@ -351,7 +363,7 @@ function AcedamicInfo({ form, setForm, classes, studentID, errors, sessionYears,
                     </div>
                 </FormField>
 
-                <FormField id="ADMISSION_DATE" label="Admission Date" required error={errors.ADMISSION_DATE}>
+                <FormField id="ADMISSION_DATE" label="Admission Date" required={requiredFields.includes("ADMISSION_DATE")} error={errors.ADMISSION_DATE}>
                     <div className="relative">
                         <input
                             type="text"
@@ -378,7 +390,7 @@ function AcedamicInfo({ form, setForm, classes, studentID, errors, sessionYears,
                     </div>
                 </FormField>
 
-                <FormField id="PEN" label="PEN No." error={errors.PEN}>
+                <FormField id="PEN" label="PEN No." required={requiredFields.includes("PEN")} error={errors.PEN}>
                     <div className="relative">
                         <input
                             type="number"
@@ -396,7 +408,7 @@ function AcedamicInfo({ form, setForm, classes, studentID, errors, sessionYears,
                     </div>
                 </FormField>
 
-                <FormField id="APAAR" label="APAAR No." error={errors.APAAR}>
+                <FormField id="APAAR" label="APAAR No." required={requiredFields.includes("APAAR")} error={errors.APAAR}>
                     <div className="relative">
                         <input
                             type="number"
@@ -418,4 +430,4 @@ function AcedamicInfo({ form, setForm, classes, studentID, errors, sessionYears,
     );
 }
 
-export default AcedamicInfo;
+export default AcademicInfo;

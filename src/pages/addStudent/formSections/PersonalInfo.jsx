@@ -3,7 +3,7 @@ import FormField from '../components/FormField';
 
 function PersonalInfo({
     form, setForm, handleInputChange, handleAadharChange, errors,
-    bloodGroupOptions, religionOptions, casteTypeOptions, genderOptions
+    bloodGroupOptions, religionOptions, casteTypeOptions, genderOptions, requiredFields
 }) {
 
     const calculateAge = () => {
@@ -60,7 +60,7 @@ function PersonalInfo({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                <FormField id="STUDENTS_NAME" label="Student's Name" required error={errors.STUDENTS_NAME}>
+                <FormField id="STUDENTS_NAME" label="Student's Name" required={requiredFields.includes("STUDENTS_NAME")} error={errors.STUDENTS_NAME}>
                     <div className="relative">
                         <input
                             type="text"
@@ -82,7 +82,7 @@ function PersonalInfo({
                     </div>
                 </FormField>
 
-                <FormField id="DOB" label="Date of Birth" required error={errors.DOB}>
+                <FormField id="DOB" label="Date of Birth" required={requiredFields.includes("DOB")} error={errors.DOB}>
                     <div className="relative">
                         <input
                             type="text"
@@ -116,7 +116,7 @@ function PersonalInfo({
                     )}
                 </FormField>
 
-                <FormField id="GENDER" label="Gender" required error={errors.GENDER}>
+                <FormField id="GENDER" label="Gender" required={requiredFields.includes("GENDER")} error={errors.GENDER}>
                     <div className="relative">
                         <select
                             id="GENDER"
@@ -136,7 +136,7 @@ function PersonalInfo({
                     </div>
                 </FormField>
 
-                <FormField id="AADHAAR" label="Aadhar Number" error={errors.AADHAAR}>
+                <FormField id="AADHAAR" label="Aadhar Number" required={requiredFields.includes("AADHAAR")} error={errors.AADHAAR}>
                     <div className="relative">
                         <input
                             type="text"
@@ -156,7 +156,7 @@ function PersonalInfo({
                     </div>
                 </FormField>
 
-                <FormField id="Caste" label="Student's Caste" error={errors.Caste}>
+                <FormField id="Caste" label="Student's Caste" required={requiredFields.includes("Caste")} error={errors.Caste}>
                     <div className="relative">
                         <input
                             type="text"
@@ -178,7 +178,7 @@ function PersonalInfo({
                     </div>
                 </FormField>
 
-                <FormField id="Caste_Type" label="Caste Type" required error={errors.Caste_Type}>
+                <FormField id="Caste_Type" label="Caste Type" required={requiredFields.includes("Caste_Type")} error={errors.Caste_Type}>
                     <div className="relative">
                         <select
                             id="Caste_Type"
@@ -198,7 +198,7 @@ function PersonalInfo({
                     </div>
                 </FormField>
 
-                <FormField id="RELIGION" label="Religion" required error={errors.RELIGION}>
+                <FormField id="RELIGION" label="Religion" required={requiredFields.includes("RELIGION")} error={errors.RELIGION}>
                     <div className="relative">
                         <select
                             id="RELIGION"
@@ -218,7 +218,7 @@ function PersonalInfo({
                     </div>
                 </FormField>
 
-                <FormField id="Height" label="Height (cm)" error={errors.Height}>
+                <FormField id="Height" label="Height (cm)" required={requiredFields.includes("Height")} error={errors.Height}>
                     <div className="relative">
                         <input
                             type="number"
@@ -235,7 +235,7 @@ function PersonalInfo({
                     </div>
                 </FormField>
 
-                <FormField id="Weight" label="Weight (kg)" error={errors.Weight}>
+                <FormField id="Weight" label="Weight (kg)" required={requiredFields.includes("Weight")} error={errors.Weight}>
                     <div className="relative">
                         <input
                             type="number"
@@ -252,7 +252,7 @@ function PersonalInfo({
                     </div>
                 </FormField>
 
-                <FormField id="BLOOD_GROUP" label="Blood Group" error={errors.BLOOD_GROUP}>
+                <FormField id="BLOOD_GROUP" label="Blood Group" required={requiredFields.includes("BLOOD_GROUP")} error={errors.BLOOD_GROUP}>
                     <div className="relative">
                         <select
                             id="BLOOD_GROUP"

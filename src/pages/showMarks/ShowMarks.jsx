@@ -57,7 +57,7 @@ function ShowMarks() {
       console.log('Fetched marksheets:', data)
 
       if (!response.ok) {
-        throw new Error(data.message || 'Failed to load marksheets.')
+        throw new Error(data.error || 'Failed to load marksheets.')
       }
 
       const studentMarks = data.student_marks

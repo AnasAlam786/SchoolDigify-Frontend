@@ -4,7 +4,7 @@ import FormField from '../components/FormField';
 
 function GuardianInfo({
     form, errors, educationOptions, fatherOccupationOptions,
-    motherOccupationOptions, handleInputChange, handleAadharChange
+    motherOccupationOptions, handleInputChange, handleAadharChange, requiredFields
 }) {
     return (
 
@@ -32,7 +32,7 @@ function GuardianInfo({
                             Father Details
                         </h3>
                         <div className="space-y-4">
-                            <FormField id="FATHERS_NAME" label="Name" required error={errors.FATHERS_NAME}>
+                            <FormField id="FATHERS_NAME" label="Name" required={requiredFields.includes("FATHERS_NAME")} error={errors.FATHERS_NAME}>
                                 <div className="relative">
                                     <input
                                         type="text"
@@ -54,7 +54,7 @@ function GuardianInfo({
                                 </div>
                             </FormField>
 
-                            <FormField id="FATHERS_AADHAR" label="Aadhar Number" error={errors.FATHERS_AADHAR}>
+                            <FormField id="FATHERS_AADHAR" label="Aadhar Number" required={requiredFields.includes("FATHERS_AADHAR")} error={errors.FATHERS_AADHAR}>
                                 <div className="relative">
                                     <input
                                         type="text"
@@ -73,7 +73,7 @@ function GuardianInfo({
                             </FormField>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <FormField id="FATHERS_EDUCATION" label="Qualification" error={errors.FATHERS_EDUCATION}>
+                                <FormField id="FATHERS_EDUCATION" label="Qualification" required={requiredFields.includes("FATHERS_EDUCATION")} error={errors.FATHERS_EDUCATION}>
                                     <select
                                         id="FATHERS_EDUCATION"
                                         name="FATHERS_EDUCATION"
@@ -88,7 +88,7 @@ function GuardianInfo({
                                     </select>
                                 </FormField>
 
-                                <FormField id="FATHERS_OCCUPATION" label="Occupation" error={errors.FATHERS_OCCUPATION}>
+                                <FormField id="FATHERS_OCCUPATION" label="Occupation" required={requiredFields.includes("FATHERS_OCCUPATION")} error={errors.FATHERS_OCCUPATION}>
                                     <select
                                         id="FATHERS_OCCUPATION"
                                         name="FATHERS_OCCUPATION"
@@ -114,7 +114,7 @@ function GuardianInfo({
                             Mother Details
                         </h3>
                         <div className="space-y-4">
-                            <FormField id="MOTHERS_NAME" label="Name" required error={errors.MOTHERS_NAME}>
+                            <FormField id="MOTHERS_NAME" label="Name" required={requiredFields.includes("MOTHERS_NAME")} error={errors.MOTHERS_NAME}>
                                 <div className="relative">
                                     <input
                                         type="text"
@@ -136,7 +136,7 @@ function GuardianInfo({
                                 </div>
                             </FormField>
 
-                            <FormField id="MOTHERS_AADHAR" label="Aadhar Number" error={errors.MOTHERS_AADHAR}>
+                            <FormField id="MOTHERS_AADHAR" label="Aadhar Number" required={requiredFields.includes("MOTHERS_AADHAR")} error={errors.MOTHERS_AADHAR}>
                                 <div className="relative">
                                     <input
                                         type="text"
@@ -155,7 +155,7 @@ function GuardianInfo({
                             </FormField>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <FormField id="MOTHERS_EDUCATION" label="Qualification" error={errors.MOTHERS_EDUCATION}>
+                                <FormField id="MOTHERS_EDUCATION" label="Qualification" required={requiredFields.includes("MOTHERS_EDUCATION")} error={errors.MOTHERS_EDUCATION}>
                                     <select
                                         id="MOTHERS_EDUCATION"
                                         name="MOTHERS_EDUCATION"
@@ -170,7 +170,7 @@ function GuardianInfo({
                                     </select>
                                 </FormField>
 
-                                <FormField id="MOTHERS_OCCUPATION" label="Occupation" error={errors.MOTHERS_OCCUPATION}>
+                                <FormField id="MOTHERS_OCCUPATION" label="Occupation" required={requiredFields.includes("MOTHERS_OCCUPATION")} error={errors.MOTHERS_OCCUPATION}>
                                     <select
                                         id="MOTHERS_OCCUPATION"
                                         name="MOTHERS_OCCUPATION"
@@ -196,7 +196,7 @@ function GuardianInfo({
                             Contact Details
                         </h3>
                         <div className="space-y-4">
-                            <FormField id="PHONE" label="Phone Number" required error={errors.PHONE}>
+                            <FormField id="PHONE" label="Phone Number" required={requiredFields.includes("PHONE")} error={errors.PHONE}>
                                 <div className="relative">
                                     <input
                                         type="tel"
@@ -214,7 +214,7 @@ function GuardianInfo({
                                 </div>
                             </FormField>
 
-                            <FormField id="ALT_MOBILE" label="Alternate Mobile" error={errors.ALT_MOBILE}>
+                            <FormField id="ALT_MOBILE" label="Alternate Mobile" required={requiredFields.includes("ALT_MOBILE")} error={errors.ALT_MOBILE}>
                                 <div className="relative">
                                     <input
                                         type="tel"
@@ -232,7 +232,7 @@ function GuardianInfo({
                                 </div>
                             </FormField>
 
-                            <FormField id="EMAIL" label="Email ID" error={errors.EMAIL}>
+                            <FormField id="EMAIL" label="Email ID" required={requiredFields.includes("EMAIL")} error={errors.EMAIL}>
                                 <div className="relative">
                                     <input
                                         type="email"

@@ -2,7 +2,7 @@ import React from 'react'
 import FormField from '../components/FormField';
 
 
-function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }) {
+function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions, requiredFields }) {
     return (
         <div className="section-card gradient-border rounded-2xl p-4 sm:p-6 bg-gray-900/50 backdrop-blur-sm">
             <div className="flex items-center gap-3 sm:gap-4 mb-6 sm:mb-8">
@@ -21,7 +21,7 @@ function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }
             </div>
 
             <div className="space-y-6">
-                <FormField id="ADDRESS" label="Home Address" required error={errors.ADDRESS}>
+                <FormField id="ADDRESS" label="Home Address" required={requiredFields.includes("ADDRESS")} error={errors.ADDRESS}>
                     <div className="relative">
                         <textarea
                             id="ADDRESS"
@@ -39,7 +39,7 @@ function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }
                 </FormField>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 sm:gap-6">
-                    <FormField id="PIN" label="PIN Code" required error={errors.PIN}>
+                    <FormField id="PIN" label="PIN Code" required={requiredFields.includes("PIN")} error={errors.PIN}>
                         <div className="relative">
                             <input
                                 type="number"
@@ -57,7 +57,7 @@ function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }
                         </div>
                     </FormField>
 
-                    <FormField id="Home_Distance" label="Home Distance" error={errors.Home_Distance}>
+                    <FormField id="Home_Distance" label="Home Distance" required={requiredFields.includes("Home_Distance")} error={errors.Home_Distance}>
                         <div className="relative">
                             <select
                                 id="Home_Distance"
@@ -78,7 +78,7 @@ function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }
                 <div className="mt-4 pt-6 border-t border-gray-800">
                     <h3 className="text-base sm:text-lg font-semibold text-gray-300 mb-4">Previous School Information</h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-                        <FormField id="Previous_School_Name" label="School Name" error={errors.Previous_School_Name}>
+                        <FormField id="Previous_School_Name" label="School Name" required={requiredFields.includes("Previous_School_Name")} error={errors.Previous_School_Name}>
                             <div className="relative">
                                 <input
                                     type="text"
@@ -100,7 +100,7 @@ function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }
                             </div>
                         </FormField>
 
-                        <FormField id="Previous_School_Marks" label="Marks (%)" error={errors.Previous_School_Marks}>
+                        <FormField id="Previous_School_Marks" label="Marks (%)" required={requiredFields.includes("Previous_School_Marks")} error={errors.Previous_School_Marks}>
                             <div className="relative">
                                 <input
                                     type="number"
@@ -117,7 +117,7 @@ function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }
                             </div>
                         </FormField>
 
-                        <FormField id="Previous_School_Attendance" label="Attendance (days)" error={errors.Previous_School_Attendance}>
+                        <FormField id="Previous_School_Attendance" label="Attendance (days)" required={requiredFields.includes("Previous_School_Attendance")} error={errors.Previous_School_Attendance}>
                             <div className="relative">
                                 <input
                                     type="number"
@@ -165,7 +165,7 @@ function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }
                         <div className="md:col-span-2 lg:col-span-3">
                             <h4 className="text-sm sm:text-md font-semibold text-violet-400 mb-4">Bank Account Details</h4>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                                <FormField id="registration_no" label="RTE Registration No" error={errors.registration_no}>
+                                <FormField id="registration_no" label="RTE Registration No" required={requiredFields.includes("registration_no")} error={errors.registration_no}>
                                     <input
                                         type="number"
                                         id="registration_no"
@@ -177,7 +177,7 @@ function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }
                                     />
                                 </FormField>
 
-                                <FormField id="account_number" label="Account Number" error={errors.account_number}>
+                                <FormField id="account_number" label="Account Number" required={requiredFields.includes("account_number")} error={errors.account_number}>
                                     <input
                                         type="number"
                                         id="account_number"
@@ -189,7 +189,7 @@ function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }
                                     />
                                 </FormField>
 
-                                <FormField id="ifsc" label="IFSC Code" error={errors.ifsc}>
+                                <FormField id="ifsc" label="IFSC Code" required={requiredFields.includes("ifsc")} error={errors.ifsc}>
                                     <input
                                         type="text"
                                         id="ifsc"
@@ -201,7 +201,7 @@ function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }
                                     />
                                 </FormField>
 
-                                <FormField id="bank_name" label="Bank Name" error={errors.bank_name}>
+                                <FormField id="bank_name" label="Bank Name" required={requiredFields.includes("bank_name")} error={errors.bank_name}>
                                     <input
                                         type="text"
                                         id="bank_name"
@@ -218,7 +218,7 @@ function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }
                                     />
                                 </FormField>
 
-                                <FormField id="bank_branch" label="Bank Branch" error={errors.bank_branch}>
+                                <FormField id="bank_branch" label="Bank Branch" required={requiredFields.includes("bank_branch")} error={errors.bank_branch}>
                                     <input
                                         type="text"
                                         id="bank_branch"
@@ -230,7 +230,7 @@ function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }
                                     />
                                 </FormField>
 
-                                <FormField id="account_holder" label="Account Holder" error={errors.account_holder}>
+                                <FormField id="account_holder" label="Account Holder" required={requiredFields.includes("account_holder")} error={errors.account_holder}>
                                     <input
                                         type="text"
                                         id="account_holder"
@@ -242,7 +242,7 @@ function AdditionalInfo({ form, errors, handleInputChange, homeDistanceOptions }
                                     />
                                 </FormField>
 
-                                <FormField id="RTE_registered_year" label="RTE Registered Year" error={errors.RTE_registered_year}>
+                                <FormField id="RTE_registered_year" label="RTE Registered Year" required={requiredFields.includes("RTE_registered_year")} error={errors.RTE_registered_year}>
                                     <input
                                         type="number"
                                         id="RTE_registered_year"

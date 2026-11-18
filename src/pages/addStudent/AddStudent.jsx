@@ -10,7 +10,7 @@ import SuccessModal from './modals/SuccessModal.jsx';
 import StudentDetailsModal from '../utils/StudentsDetailsModal.jsx/StudentDetailsModal.jsx';
 
 import PersonalInfo from './formSections/PersonalInfo.jsx';
-import AcedamicInfo from './formSections/AcedamicInfo.jsx';
+import AcademicInfo from './formSections/AcademicInfo.jsx';
 import GuardianInfo from './formSections/GuardianInfo.jsx';
 import AdditionalInfo from './formSections/AdditionalInfo.jsx';
 
@@ -81,6 +81,7 @@ function AddStudent() {
   const [fatherOccupationOptions, setFatherOccupationOptions] = useState([])
   const [motherOccupationOptions, setMotherOccupationOptions] = useState([])
   const [homeDistanceOptions, setHomeDistanceOptions] = useState([])
+  const [requiredFields, setRequiredFields] = useState([])
 
   const [reviewSubmitBtn, setReviewSubmitBtn] = useState(false);
   const [finalSubmitBtn, setFinalSubmitBtn] = useState(false);
@@ -109,6 +110,7 @@ function AddStudent() {
         setBloodGroupOptions(data.blood_group_options)
         setReligionOptions(data.religion_options)
         setGenderOptions(data.gender_options)
+        setRequiredFields(data.required_fields)
 
         setForm(prev => ({
           ...prev,
@@ -202,13 +204,6 @@ function AddStudent() {
 
   const runValidation = () => {
     const newErrors = {};
-    const requiredFields = [
-      'STUDENTS_NAME', 'DOB', 'GENDER', 'FATHERS_NAME',
-      'Caste_Type', 'RELIGION', 'class_id', 'MOTHERS_NAME',
-      'ROLL', 'SR', 'ADMISSION_NO', 'admission_session_id',
-      'admission_class_id',
-      'ADMISSION_DATE', 'PHONE', 'ADDRESS', 'PIN',
-    ];
     requiredFields.forEach((field) => {
       if (!form[field]) newErrors[field] = 'This field is required.';
     });
@@ -376,15 +371,17 @@ function AddStudent() {
           religionOptions={religionOptions}
           casteTypeOptions={casteTypeOptions}
           genderOptions={genderOptions}
+          requiredFields={requiredFields}
         />
 
-        <AcedamicInfo
+        <AcademicInfo
           form={form}
           setForm={setForm}
           classes={classes}
           errors={errors}
           sessionYears={sessionYears}
           handleInputChange={handleInputChange}
+          requiredFields={requiredFields}
 
         />
         <GuardianInfo
@@ -395,6 +392,7 @@ function AddStudent() {
           motherOccupationOptions={motherOccupationOptions}
           handleInputChange={handleInputChange}
           handleAadharChange={handleAadharChange}
+          requiredFields={requiredFields}
         />
 
         <AdditionalInfo
@@ -402,6 +400,7 @@ function AddStudent() {
           errors={errors}
           handleInputChange={handleInputChange}
           homeDistanceOptions={homeDistanceOptions}
+          requiredFields={requiredFields}
         />
 
         <div className="section-card gradient-border rounded-2xl p-4 sm:p-6 bg-gray-900/50 backdrop-blur-sm">
