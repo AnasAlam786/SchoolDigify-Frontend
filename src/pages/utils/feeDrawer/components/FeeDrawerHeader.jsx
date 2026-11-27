@@ -1,6 +1,6 @@
-import { MessageCircle, BadgeCheck, CalendarClock, AlertCircle } from 'lucide-react';
+import { MessageCircle, MessageSquare, BadgeCheck, CalendarClock, AlertCircle } from 'lucide-react';
 import { feeDemandMessage } from '../../watsappMessages';
-import { sendWhatsAppMessage } from '../../sendWhatsAppMessage';
+import { sendWhatsAppMessage, sendSmsMessage } from '../../sendWhatsAppMessage';
 import { useContext } from "react";
 import { AuthContext } from '../../../../auth/authProvider';
 
@@ -20,25 +20,25 @@ export default function FeeDrawerHeader({
     }
 
     function getStudentDueAmount(student) {
-        if(student?.isRTE) {
+        if (student?.isRTE) {
             return 0;
-        }else{
+        } else {
             return Number(student?.total_due_amount || 0);
         }
     }
 
     function getStudentPaidAmount(student) {
-        if(student?.isRTE) {
+        if (student?.isRTE) {
             return "Paid via RTE";
-        }else{
+        } else {
             return Number(student?.total_paid_amount || 0);
         }
     }
 
     function getStudentUpcomingAmount(student) {
-        if(student?.isRTE) {
+        if (student?.isRTE) {
             return 0;
-        }else{
+        } else {
             return Number(student?.total_upcoming_amount || 0);
         }
     }
@@ -99,6 +99,40 @@ export default function FeeDrawerHeader({
 
             showAlert(
                 500, err?.message || "Unable to send WhatsApp fee reminder"
+            );
+        }
+    }
+
+    async function handleSMSReminder(students) {
+        try {
+            if (!Array.isArray(students) || students.length === 0) {
+                throw new Error("No student fee data available");
+            }
+
+            const schoolName = sessionData?.school_name || "School Administration"
+
+            // Generate message from the fresh API data
+            const message = feeDemandMessage(students, schoolName);
+            console.log("Generated SMS message:", message);
+
+            // No outstanding fees / unable to generate message
+            if (!message) {
+                throw new Error("Unable to prepare the fee reminder message");
+            }
+
+            // Primary student's registered phone number
+            const phone = students[0]?.phone;
+
+            if (!phone) {
+                throw new Error("Registered phone number not available");
+            }
+
+            await sendSmsMessage(phone, message);
+        } catch (err) {
+            console.error("SMS reminder error:", err);
+
+            showAlert(
+                500, err?.message || "Unable to send SMS fee reminder"
             );
         }
     }
@@ -183,16 +217,43 @@ export default function FeeDrawerHeader({
                                 <i className="fas fa-clock mr-1.5 opacity-80" />Due: ₹{getStudentDueAmount(currentStudentData)}
                             </span>
 
-                            {!readOnly && <button
-                                type="button"
-                                onClick={() => handleWhatsAppReminder(students)}
-                                title="Send fee reminder on WhatsApp"
-                                aria-label="Send fee reminder on WhatsApp"
-                                className="group inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-gray-900/60 px-3 py-1.5 text-xs font-medium text-emerald-400 shadow-sm backdrop-blur-md transition-all duration-200 hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 active:scale-95"
-                            >
-                                <MessageCircle className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" strokeWidth={2.2} />
-                                <span>Reminder</span>
-                            </button>}
+                            {!readOnly && (
+                                <div className="inline-flex items-center overflow-hidden
+                    rounded-xl border border-white/10 shadow-sm">
+
+                                    {/* WhatsApp */}
+                                    <button
+                                        type="button"
+                                        onClick={() => handleWhatsAppReminder(students)}
+                                        title="Send fee reminder via WhatsApp"
+                                        className="inline-flex items-center gap-1.5
+                bg-emerald-500/10 px-3 py-2
+                text-xs font-semibold text-emerald-400
+                transition-colors hover:bg-emerald-500/20
+                active:bg-emerald-500/30"
+                                    >
+                                        <MessageCircle className="h-4 w-4" />
+                                        WhatsApp
+                                    </button>
+
+                                    {/* SMS */}
+                                    <button
+                                        type="button"
+                                        onClick={() => handleSMSReminder(students)}
+                                        title="Send fee reminder via SMS"
+                                        className="inline-flex items-center gap-1.5
+                border-l border-white/10
+                bg-blue-500/10 px-3 py-2
+                text-xs font-semibold text-blue-400
+                transition-colors hover:bg-blue-500/20
+                active:bg-blue-500/30"
+                                    >
+                                        <MessageSquare className="h-4 w-4" />
+                                        SMS
+                                    </button>
+
+                                </div>
+                            )}
                         </div>
                     </div>
 

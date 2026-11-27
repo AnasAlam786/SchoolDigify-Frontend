@@ -35,7 +35,7 @@ export function transactionWhatsappMessage(data) {
         if (sibling.fees?.monthly) {
             const monthly = sibling.fees.monthly;
 
-            message += `\n📚 *${monthly.label}*\n`;
+            // message += `\n📚 *${monthly.label}*\n`;
             message += `• Months: _${monthly.months.join(", ")}_\n`;
             message += `• Amount Paid: *₹${monthly.total}*\n`;
         }
@@ -141,13 +141,13 @@ export function feeDemandMessage(
 _${student?.total_due_terms || 0} Month(s) Pending_
 
 ${dueMonthlyFees
-    .map((fee) => {
-        const period = fee?.period_name || "Fee";
-        const amount = formatAmount(fee?.amount);
+                    .map((fee) => {
+                        const period = fee?.period_name || "Fee";
+                        const amount = formatAmount(fee?.amount);
 
-        return `• ${period}  →  ₹${amount}`;
-    })
-    .join("\n")}
+                        return `• ${period}  →  ₹${amount}`;
+                    })
+                    .join("\n")}
 `;
         }
 
@@ -157,18 +157,18 @@ ${dueMonthlyFees
 🧾 *Other Fee*
 
 ${dueOtherFees
-    .map((fee) => {
-        const feeType = fee?.fee_type || "Other Fee";
+                    .map((fee) => {
+                        const feeType = fee?.fee_type || "Other Fee";
 
-        const period = fee?.period_name
-            ? ` (${fee.period_name})`
-            : "";
+                        const period = fee?.period_name
+                            ? ` (${fee.period_name})`
+                            : "";
 
-        const amount = formatAmount(fee?.amount);
+                        const amount = formatAmount(fee?.amount);
 
-        return `• ${feeType}${period}  →  ₹${amount}`;
-    })
-    .join("\n")}
+                        return `• ${feeType}${period}  →  ₹${amount}`;
+                    })
+                    .join("\n")}
 `;
         }
 
@@ -178,8 +178,8 @@ ${dueOtherFees
 🎫 Roll No: *${rollNo}*
 ${feeDetails}
 💰 *Pending Fee: ₹${formatAmount(
-    student?.total_due_amount
-)}*`;
+            student?.total_due_amount
+        )}*`;
     });
 
     // ---------------------------------------------------------
@@ -198,8 +198,8 @@ Dear Parent,
 ━━━━━━━━━━━━━━━━━━
 
 ${studentSections.join(
-    "\n\n━━━━━━━━━━━━━━━━━━\n\n"
-)}
+        "\n\n━━━━━━━━━━━━━━━━━━\n\n"
+    )}
 
 ━━━━━━━━━━━━━━━━━━
 
