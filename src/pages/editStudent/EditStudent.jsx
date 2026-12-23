@@ -258,14 +258,19 @@ function EditStudent() {
   };
 
   const handleSubmit = async (event) => {
+    
     event.preventDefault();
     setErrors({});
+    
 
     const validationErrors = runValidation();
+    console.log("Validation errors:", validationErrors);
+    
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
+    console.log("Submitting form data:", event);
 
     try {
       setFinalSubmitBtn(true)
@@ -277,6 +282,12 @@ function EditStudent() {
           : "removed";
 
       const formData = new FormData();
+      console.log("Submitting form data:", {
+        student_id: Number(studentID),
+        student_data: form,
+        image_status: imageStatus,
+        image_file: imageStatus === "changed" && studentImage instanceof Blob ? studentImage : null,
+      });
 
       formData.append("student_id", Number(studentID));
       formData.append("student_data", JSON.stringify(form)); // Serialize nested object as JSON string

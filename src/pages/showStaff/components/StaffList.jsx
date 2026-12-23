@@ -4,6 +4,7 @@ import { NoStaff } from "./PageStatus"
 import femaleTeacher from "../../../assets/femaleTeacher.jpg"
 import maleTeacher from "../../../assets/maleTeacher.jpg"
 import { apiPostFormData } from "../../../api/api";
+import StaffFingerprintModal from './StaffFingerprintModal'
 
 const roleBadgeClasses = {
   Teacher: 'badge-teacher',
@@ -21,6 +22,7 @@ function StaffList({ teachers, totalClasses, onResetFilters, onDeleteSuccess, on
   const [deleteError, setDeleteError] = useState('')
   const [isRestoring, setIsRestoring] = useState(false)
   const [restoreError, setRestoreError] = useState('')
+  const [fingerprintStaff, setFingerprintStaff] = useState(null)
 
   const visibleTeachers = teachers.filter(teacher => {
     const isDeleted = teacher.status?.toString().toLowerCase() === 'deleted'
@@ -90,10 +92,10 @@ function StaffList({ teachers, totalClasses, onResetFilters, onDeleteSuccess, on
 
       setStaffToDelete(null)
       onDeleteSuccess(staffToDelete.id)
-      showAlert(200, "Staff deleted!")
+      window.showAlert?.(200, "Staff deleted!")
     } catch (error) {
       setDeleteError(error.message)
-      showAlert(400, error.message)
+      window.showAlert?.(400, error.message)
     } finally {
       setIsDeleting(false)
     }
@@ -113,10 +115,10 @@ function StaffList({ teachers, totalClasses, onResetFilters, onDeleteSuccess, on
       if (!response.ok) {
         throw new Error(data.error || 'Unable to restore staff.')
       }
-      showAlert(200, "Staff deleted!")
+      window.showAlert?.(200, "Staff restored!")
       onRestoreSuccess(teacher.id)
     } catch (error) {
-      showAlert(400, error.message)
+      window.showAlert?.(400, error.message)
       setRestoreError(error.message)
     } finally {
       setIsRestoring(false)
@@ -208,8 +210,18 @@ function StaffList({ teachers, totalClasses, onResetFilters, onDeleteSuccess, on
                           <>
                             <button
                               type="button"
+                              onClick={() => setFingerprintStaff(teacher)}
+                              className="action-btn bg-blue-600 hover:bg-blue-500 text-white w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center"
+                              aria-label={`Manage fingerprints for ${teacher.name}`}
+                              title="Manage fingerprints"
+                            >
+                              <i className="fas fa-fingerprint text-xs md:text-sm" />
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => navigate(`/edit_staff/${teacher.id}`)}
                               className="action-btn bg-gray-700 hover:bg-gray-600 text-white w-8 h-8 md:w-10 md:h-10 rounded-lg flex items-center justify-center"
+                              title="Edit staff"
                             >
                               <i className="fas fa-edit text-xs md:text-sm" />
                             </button>
@@ -297,6 +309,13 @@ function StaffList({ teachers, totalClasses, onResetFilters, onDeleteSuccess, on
                     <>
                       <button
                         type="button"
+                        onClick={() => setFingerprintStaff(teacher)}
+                        className="action-btn bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded-lg flex items-center text-xs"
+                      >
+                        <i className="fas fa-fingerprint mr-1" /> Fingerprints
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => navigate(`/edit_staff/${teacher.id}`)}
                         className="action-btn bg-gray-700 hover:bg-gray-600 text-white px-3 py-2 rounded-lg flex items-center text-xs"
                       >
@@ -337,6 +356,13 @@ function StaffList({ teachers, totalClasses, onResetFilters, onDeleteSuccess, on
 
 
       </div>
+
+      {fingerprintStaff && (
+        <StaffFingerprintModal
+          staff={fingerprintStaff}
+          onClose={() => setFingerprintStaff(null)}
+        />
+      )}
 
       {
         staffToDelete && (
