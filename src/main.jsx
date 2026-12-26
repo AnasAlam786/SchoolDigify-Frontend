@@ -30,6 +30,7 @@ import PromoteAndTC from "./pages/promoteAndTC/PromoteAndTC.jsx";
 import EditStudent from "./pages/editStudent/EditStudent.jsx";
 
 import ShowStaff from "./pages/showStaff/ShowStaff.jsx";
+import ShowStaffAttendance from "./pages/showStaffAttendance/ShowStaffAttendance.jsx";
 import AddStaff from "./pages/staffModule/addStaff/AddStaff.jsx";
 import EditStaff from "./pages/staffModule/editStaff/EditStaff.jsx";
 import FeePage from "./pages/feeModule/FeePage.jsx";
@@ -113,6 +114,10 @@ createRoot(document.getElementById("root")).render(
           <Route
             path="/show_staff"
             element={<PermissionRoute permission="show_staff"> <ShowStaff /> </PermissionRoute>} />
+
+          <Route
+            path="/staff_attendance"
+            element={<PermissionRoute permission="show_staff"> <ShowStaffAttendance /> </PermissionRoute>} />
 
           <Route
             path="/add_staff"

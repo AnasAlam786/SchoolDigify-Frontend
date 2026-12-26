@@ -6,8 +6,8 @@ import usePermission from './hooks/usePermission.js';
 // import routesData
 import {
   GraduationCap, Receipt, UserPlus,
-  TrendingUp, UserCheck, CalendarDays, FileEdit,
-  BarChart3, Contact, UserCog, FileText, Ticket, Settings
+  TrendingUp, UserCheck, FileEdit,
+  BarChart3, Contact, UserCog, FileText, Ticket, CalendarCheck
 } from "lucide-react";
 
 function Layout() {
@@ -92,6 +92,13 @@ function Layout() {
           route: "/show_staff",
           icon: UserCog,
           color: "text-amber-500",
+          permissionName: PERMISSIONS.SHOW_STAFF
+        },
+        {
+          label: "Staff Attendance",
+          route: "/staff_attendance",
+          icon: CalendarCheck,
+          color: "text-emerald-500",
           permissionName: PERMISSIONS.SHOW_STAFF
         }
       ]
