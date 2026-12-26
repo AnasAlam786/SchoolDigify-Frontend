@@ -99,7 +99,10 @@ function Layout() {
           route: "/staff_attendance",
           icon: CalendarCheck,
           color: "text-emerald-500",
-          permissionName: PERMISSIONS.SHOW_STAFF
+          permissionNames: [
+            PERMISSIONS.VIEW_OWN_STAFF_ATTENDANCE,
+            PERMISSIONS.VIEW_ALL_STAFF_ATTENDANCE
+          ]
         }
       ]
     },

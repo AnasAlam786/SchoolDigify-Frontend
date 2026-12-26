@@ -1,5 +1,5 @@
 import AttendanceStatus from "./AttendanceStatus.jsx";
-import { formatAttendanceTime } from "./attendanceUtils";
+import { formatAttendanceDuration, formatAttendanceTime } from "./attendanceUtils";
 
 export default function AttendanceTable({ rows, teacherNames }) {
   const teacherName = (row) => teacherNames[row.teacherId] || `Teacher ${row.teacherId}`;
@@ -13,6 +13,7 @@ export default function AttendanceTable({ rows, teacherNames }) {
               <th className="px-4 py-3 font-semibold">Teacher</th>
               <th className="px-4 py-3 font-semibold">IN time</th>
               <th className="px-4 py-3 font-semibold">OUT time</th>
+              <th className="px-4 py-3 font-semibold">Hours</th>
               <th className="px-4 py-3 font-semibold">Status</th>
             </tr>
           </thead>
@@ -29,6 +30,9 @@ export default function AttendanceTable({ rows, teacherNames }) {
                 </td>
                 <td className="px-4 py-3.5 tabular-nums">{formatAttendanceTime(row.item.IN?.recorded_at)}</td>
                 <td className="px-4 py-3.5 tabular-nums">{formatAttendanceTime(row.item.OUT?.recorded_at)}</td>
+                <td className="px-4 py-3.5 tabular-nums">
+                  {formatAttendanceDuration(row.item.IN?.recorded_at, row.item.OUT?.recorded_at)}
+                </td>
                 <td className="px-4 py-3.5"><AttendanceStatus item={row.item} /></td>
               </tr>
             ))}
@@ -51,7 +55,7 @@ export default function AttendanceTable({ rows, teacherNames }) {
               </div>
               <AttendanceStatus item={row.item} />
             </div>
-            <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-[rgb(var(--border-subtle)/0.1)] pt-3">
+            <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-[rgb(var(--border-subtle)/0.1)] pt-3">
               <div>
                 <dt className="text-[10px] font-semibold uppercase tracking-wider text-[rgb(var(--text-secondary))]">IN</dt>
                 <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[rgb(var(--text-primary))]">{formatAttendanceTime(row.item.IN?.recorded_at)}</dd>
@@ -59,6 +63,12 @@ export default function AttendanceTable({ rows, teacherNames }) {
               <div>
                 <dt className="text-[10px] font-semibold uppercase tracking-wider text-[rgb(var(--text-secondary))]">OUT</dt>
                 <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[rgb(var(--text-primary))]">{formatAttendanceTime(row.item.OUT?.recorded_at)}</dd>
+              </div>
+              <div>
+                <dt className="text-[10px] font-semibold uppercase tracking-wider text-[rgb(var(--text-secondary))]">Hours</dt>
+                <dd className="mt-0.5 text-sm font-semibold tabular-nums text-[rgb(var(--text-primary))]">
+                  {formatAttendanceDuration(row.item.IN?.recorded_at, row.item.OUT?.recorded_at)}
+                </dd>
               </div>
             </dl>
           </article>

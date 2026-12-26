@@ -55,6 +55,12 @@ const PERMISSIONS = Object.freeze({
 
     // Setup
     SCHOOL_SETUP: "school_setup",
+
+    // Staff Attendance
+    VIEW_OWN_STAFF_ATTENDANCE: "view_own_staff_attendance",
+    VIEW_ALL_STAFF_ATTENDANCE: "view_all_staff_attendance"
+
+
 });
 
 export default function usePermission() {

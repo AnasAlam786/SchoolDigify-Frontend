@@ -12,6 +12,26 @@ export function formatAttendanceTime(value) {
   }).format(date);
 }
 
+export function formatAttendanceDuration(inTime, outTime) {
+  if (!inTime || !outTime) return "—";
+
+  const inDate = new Date(inTime);
+  const outDate = new Date(outTime);
+  if (
+    Number.isNaN(inDate.getTime())
+    || Number.isNaN(outDate.getTime())
+    || outDate < inDate
+  ) {
+    return "—";
+  }
+
+  const totalMinutes = Math.floor((outDate.getTime() - inDate.getTime()) / 60000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  return `${hours}h ${minutes}M`;
+}
+
 export function getStatusPresentation(item) {
   const isHoliday = item.day_type === "HOLIDAY";
 

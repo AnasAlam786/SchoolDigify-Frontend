@@ -7,14 +7,7 @@ import DateRangeFilter from "./components/DateRangeFilter.jsx";
 import AttendanceTable from "./components/AttendanceTable.jsx";
 import TeacherAttendanceView from "./components/TeacherAttendanceView.jsx";
 import DateAttendanceGroup from "./components/DateAttendanceGroup.jsx";
-
-const ADMINISTRATOR_ROLES = new Set([
-  "administrator",
-  "admin",
-  "manager",
-  "principal",
-  "vice principal",
-]);
+import usePermission from "../../hooks/usePermission.js";
 
 function istToday() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -30,6 +23,7 @@ function istToday() {
 
 export default function ShowStaffAttendance() {
   const { sessionData, loading: authLoading } = useContext(AuthContext);
+  const { hasPermission, PERMISSIONS } = usePermission();
   const today = useMemo(() => istToday(), []);
   const [startDate, setStartDate] = useState(today);
   const [endDate, setEndDate] = useState(today);
@@ -38,8 +32,7 @@ export default function ShowStaffAttendance() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const role = sessionData?.role?.trim().toLowerCase() || "";
-  const isAdministrator = ADMINISTRATOR_ROLES.has(role);
+  const canViewAllAttendance = hasPermission(PERMISSIONS.VIEW_ALL_STAFF_ATTENDANCE);
 
   const fetchAttendance = async (requestedStart, requestedEnd) => {
     if (!requestedStart || !requestedEnd) {
@@ -83,7 +76,7 @@ export default function ShowStaffAttendance() {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchAttendance(today, today);
 
-      if (isAdministrator) {
+      if (canViewAllAttendance) {
         apiGet("/api/get_all_staff")
           .then((response) => response.ok ? response.json() : null)
           .then((data) => {
@@ -165,7 +158,7 @@ export default function ShowStaffAttendance() {
               rows={group.rows}
               defaultOpen={index === 0}
             >
-              {(rows) => isAdministrator ? (
+              {(rows) => canViewAllAttendance ? (
                 <AttendanceTable rows={rows} teacherNames={teacherNames} />
               ) : (
                 <TeacherAttendanceView rows={rows} />

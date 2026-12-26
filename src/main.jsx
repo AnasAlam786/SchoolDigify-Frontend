@@ -117,7 +117,7 @@ createRoot(document.getElementById("root")).render(
 
           <Route
             path="/staff_attendance"
-            element={<PermissionRoute permission="show_staff"> <ShowStaffAttendance /> </PermissionRoute>} />
+            element={<PermissionRoute permissions={["view_own_staff_attendance", "view_all_staff_attendance"]}> <ShowStaffAttendance /> </PermissionRoute>} />
 
           <Route
             path="/add_staff"
