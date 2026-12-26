@@ -1,0 +1,148 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+@font-face {
+  font-family: "Bastliga One";
+  src: url("__SIGNATURE_FONT_URL__") format("truetype");
+}
+
+:host { display: block; }
+
+.id-card-container {
+  --ink: #17264a;
+  --marigold: #f4a51c;
+  --coral: #c94331;
+  --tint: #eef3fb;
+  --muted: #5d6880;
+  width: 54mm;
+  height: 85.6mm;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 3mm;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.id-card-container * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--ink);
+  font-family: "League Spartan", Arial, sans-serif;
+}
+
+/* Header: ink dome with fine concentric rings */
+.card-header {
+  flex: 0 0 23mm;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.8mm;
+  padding: 2.8mm 3mm 0;
+  color: #fff;
+  background:
+    repeating-radial-gradient(circle at 100% 0, transparent 0 2.2mm, rgba(255,255,255,.07) 2.2mm 2.4mm),
+    var(--ink);
+  border-bottom: 0.9mm solid var(--marigold);
+  border-radius: 0 0 50% 50% / 0 0 5mm 5mm;
+}
+.school-logo-wrap {
+  flex: 0 0 10mm;
+  width: 10mm;
+  min-width: 0;
+  overflow: hidden;
+  height: 10mm;
+  padding: 0.5mm;
+  border-radius: 50%;
+  border: 0.45mm solid var(--marigold);
+  background: #fff;
+}
+.school-logo-wrap img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: contain; }
+.school-head { flex: 1; min-width: 0; min-height: 10mm; display: flex; flex-direction: column; justify-content: center; gap: 0.6mm; }
+#school-name { max-height: 7.6mm; overflow: hidden; font-size: 7.6pt; font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; }
+#school-UDISE { font-size: 5pt; font-weight: 700; color: #ffd27a; line-height: 1.1; white-space: nowrap; }
+#school-UDISE::before { content: "UDISE "; font-weight: 500; }
+
+.card-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+  margin-top: -8.8mm;
+  display: grid;
+  grid-template-rows: 26.5mm 8.8mm minmax(0, 1fr) 6.4mm;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6mm;
+  padding: 0 3mm 0.6mm;
+}
+
+/* The arched photo is the centrepiece; session and QR flank it */
+.photo-row { display: grid; grid-template-columns: 1fr 22mm 1fr; align-items: end; }
+.photo-frame {
+  width: 22mm;
+  height: 26mm;
+  padding: 0.8mm;
+  border: 0.55mm solid var(--marigold);
+  border-radius: 11mm 11mm 3mm 3mm;
+  background: #fff;
+}
+.photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 9.7mm 9.7mm 2mm 2mm;
+}
+.photo-frame:has(img:not([src])) { background: radial-gradient(circle at 50% 38%, #b9c4da 0 4mm, transparent 4.1mm), radial-gradient(circle at 50% 108%, #b9c4da 0 10mm, var(--tint) 10.1mm); }
+img:not([src]), img[src=""] { visibility: hidden; }
+
+.session-pill { justify-self: start; margin-bottom: 1mm; font-size: 4.6pt; font-weight: 600; color: var(--muted); line-height: 1.2; }
+#session-year { display: block; font-size: 6.2pt; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.side-slot { justify-self: end; }
+.qr-frame { width: 13mm; height: 13mm; align-items: center; justify-content: center; padding: 0.7mm; background: #fff; border: 0.3mm solid var(--ink); border-radius: 1.2mm; }
+#student-qr-code { width: 100%; height: 100%; }
+#student-qr-code svg { display: block; width: 100% !important; height: 100% !important; }
+
+.identity { align-self: center; min-width: 0; text-align: center; }
+#student-name { max-height: 5.9mm; overflow: hidden; overflow-wrap: break-word; font-size: 11.5pt; font-weight: 900; line-height: 1.08; }
+#student-father { max-height: 3mm; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 6.4pt; font-weight: 600; color: var(--muted); line-height: 1.3; }
+#student-father::before { content: "Father: "; font-weight: 500; }
+
+.details { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; border-top: 0.45mm solid var(--ink); }
+.details td { padding: 0.25mm 0; vertical-align: middle; border-bottom: 0.2mm solid #d5ddec; }
+.details tr:last-child td { border-bottom: 0; }
+.details .label { width: 15mm; font-size: 5pt; font-weight: 700; color: var(--coral); }
+.value > div { overflow: hidden; font-size: 6.6pt; font-weight: 700; line-height: 1.2; max-height: 2.9mm; white-space: nowrap; text-overflow: ellipsis; }
+.value > #student-address { font-size: 5.6pt; line-height: 1.15; max-height: 6.9mm; white-space: normal; overflow-wrap: anywhere; }
+
+.signatures { display: flex; align-items: flex-end; justify-content: space-between; gap: 7mm; }
+.sign-cell { flex: 1; min-width: 0; text-align: center; }
+.sign-box { position: relative; height: 4.2mm; border-bottom: 0.25mm solid #8d99b3; }
+.sign-box img, .signature-name { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.sign-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.signature-name { display: none; max-width: 100%; overflow: hidden; white-space: nowrap; color: var(--ink); font-family: "Bastliga One", cursive; font-size: 9pt; line-height: 1.3; }
+.sign-label { margin-top: 0.4mm; font-size: 4.6pt; font-weight: 600; color: var(--muted); line-height: 1.1; }
+
+.card-footer {
+  flex: 0 0 9.4mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5mm;
+  padding: 0 3mm;
+  text-align: center;
+  color: #fff;
+  background: var(--ink);
+  border-top: 0.9mm solid var(--marigold);
+}
+#school-address { max-width: 100%; max-height: 4.4mm; overflow: hidden; font-size: 5.1pt; font-weight: 500; line-height: 1.18; overflow-wrap: anywhere; }
+#school-phone { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 6.2pt; font-weight: 800; color: #ffd27a; line-height: 1.1; }
+
+@media screen { .id-card-container { box-shadow: 0 7px 25px rgba(20, 30, 50, .16); } }
+
+@media print {
+  .id-card-container { border-radius: 0; box-shadow: none; break-after: page; page-break-after: always; }
+  :host(:last-of-type) .id-card-container { break-after: auto; page-break-after: auto; }
+}

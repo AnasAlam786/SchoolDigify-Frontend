@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { apiPost, apiGet } from '../../api/api'
 import ControlPannel from './components/ControlPannel'
 import Header from './components/Header'
+import MarksheetDesignModal from './components/MarksheetDesignModal'
 import MarksTable from './components/MarksTable'
 import SelectionBar from './components/SelectionBar'
 import { buildMarksGazetteHtml, getMarksGazetteLayoutIssue } from './utils/marksGazette'
@@ -23,6 +24,27 @@ function ShowMarks() {
   const [selectedIds, setSelectedIds] = useState(new Set())
   const [error, setError] = useState(null)
   const [marksheetLoading, setMarksheetLoading] = useState(null)
+  const [selectedDesign, setSelectedDesign] = useState(null)
+  const [isDesignModalOpen, setIsDesignModalOpen] = useState(false)
+
+  useEffect(() => {
+    const loadDesigns = async () => {
+      try {
+        const response = await apiGet('/api/marksheet_designs')
+        const data = await response.json()
+        if (response.ok && Array.isArray(data.designs) && data.designs.length > 0) {
+          setSelectedDesign((current) => current
+            || data.designs.find((design) => design.id === data.default_design_id)
+            || data.designs.find((design) => design.id === 'classical')
+            || data.designs[0])
+        }
+      } catch (error) {
+        console.error(error)
+      }
+    }
+
+    loadDesigns()
+  }, [])
 
     const { 
         data: classes = [], isPending: isClassesLoading, error: classError
@@ -114,7 +136,8 @@ function ShowMarks() {
     printWindow.document.write('<!DOCTYPE html><title>Preparing marksheet front page</title>')
 
     try {
-      const response = await apiGet('/api/print_classical_marksheet_front')
+      const designQuery = selectedDesign?.id ? `?design_id=${encodeURIComponent(selectedDesign.id)}` : ''
+      const response = await apiGet(`/api/print_marksheet_front${designQuery}`)
       const data = await response.json()
 
       if (!response.ok) {
@@ -157,7 +180,7 @@ function ShowMarks() {
       )
 
       const response = await apiPost('/api/bulk_download_results',
-        { students_data: selectedStudents, class_id: selectedClass }
+        { students_data: selectedStudents, class_id: selectedClass, design_id: selectedDesign?.id }
       )
 
       const data = await response.json();
@@ -211,6 +234,17 @@ function ShowMarks() {
       <Header
         onPrintFront={handlePrintFront}
         canPrintFront={hasPermission(PERMISSIONS.GET_RESULT)}
+        selectedDesignName={selectedDesign?.name}
+        onChooseDesign={() => setIsDesignModalOpen(true)}
+      />
+      <MarksheetDesignModal
+        open={isDesignModalOpen}
+        selectedDesignId={selectedDesign?.id}
+        onClose={() => setIsDesignModalOpen(false)}
+        onSelect={(design) => {
+          setSelectedDesign(design)
+          setIsDesignModalOpen(false)
+        }}
       />
       <ControlPannel
         searchQuery={searchQuery}

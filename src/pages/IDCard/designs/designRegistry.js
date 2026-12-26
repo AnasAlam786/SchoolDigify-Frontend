@@ -9,6 +9,9 @@ import d1HTML from "./floatingPortrait/floatingPortrait.html?raw";
 import "./floatingPortrait/floatingPortrait.js";
 import signatureFontUrl from "../../../assets/Bastliga One.ttf?url";
 
+import marigoldArchHTML from "./marigoldArch/marigoldArch.html?raw";
+import marigoldArchCSS from "./marigoldArch/marigoldArch.css?raw";
+import "./marigoldArch/marigoldArch.js";
 
 export const ID_CARD_DESIGNS = {
     hanging: {
@@ -37,6 +40,14 @@ export const ID_CARD_DESIGNS = {
         html: d1HTML,
         css: "",
     },
+    marigoldArch: {
+        id: "marigoldArch",
+        name: "Marigold Arch",
+        componentTag: "marigold-arch-id-card",
+        description: "A beautiful arch design for ID cards.",
+        html: marigoldArchHTML,
+        css: marigoldArchCSS.replaceAll("__SIGNATURE_FONT_URL__", signatureFontUrl),
+    }
 };
 
 export const DESIGN_OPTIONS = Object.values(ID_CARD_DESIGNS);
