@@ -10,7 +10,6 @@ function MarksheetDesignModal({ open, selectedDesignId, onClose, onSelect }) {
 
   useEffect(() => {
     if (!open) return
-    setPendingDesignId(selectedDesignId)
 
     const loadDesigns = async () => {
       setIsLoading(true)
@@ -21,10 +20,13 @@ function MarksheetDesignModal({ open, selectedDesignId, onClose, onSelect }) {
         if (response.ok) {
           const availableDesigns = Array.isArray(data.designs) ? data.designs : []
           setDesigns(availableDesigns)
-          setPendingDesignId((current) => current
+          const selectedDesignIsAvailable = availableDesigns.some((design) => design.id === selectedDesignId)
+          setPendingDesignId(
+            (selectedDesignIsAvailable && selectedDesignId)
             || availableDesigns.find((design) => design.id === data.default_design_id)?.id
             || availableDesigns[0]?.id
-            || null)
+            || null,
+          )
         } else {
           setLoadError(data.message || data.error || 'Unable to load marksheet designs.')
         }
@@ -47,27 +49,29 @@ function MarksheetDesignModal({ open, selectedDesignId, onClose, onSelect }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 px-4 py-8 backdrop-blur-sm" role="presentation">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-2 backdrop-blur-sm sm:p-4 md:p-8" role="presentation">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="marksheet-design-title"
-        className="max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-white/10 bg-slate-950 shadow-2xl"
+        className="flex h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-950 shadow-2xl sm:h-[calc(100dvh-2rem)] md:h-auto md:max-h-[90vh]"
       >
-        <div className="flex items-start justify-between border-b border-white/10 px-6 py-5">
-          <div>
-            <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-[#9b1d31]/20 text-amber-200">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#9b1d31]/20 text-amber-200">
               <Palette className="h-5 w-5" />
             </div>
-            <h2 id="marksheet-design-title" className="text-xl font-semibold text-white">Choose marksheet design</h2>
-            <p className="mt-1 text-sm text-slate-400">Select the complete front and back design to use for printing.</p>
+            <div className="min-w-0">
+              <h2 id="marksheet-design-title" className="truncate text-base font-semibold text-white sm:text-xl">Choose marksheet design</h2>
+              <p className="hidden text-sm text-slate-400 sm:block sm:mt-1">Select the complete front and back design to use for printing.</p>
+            </div>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white" aria-label="Close">
+          <button type="button" onClick={onClose} className="shrink-0 rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="max-h-[62vh] overflow-y-auto p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 md:max-h-[62vh] md:flex-none">
           {isLoading ? (
             <p className="py-12 text-center text-sm text-slate-400">Loading designs...</p>
           ) : loadError ? (
@@ -110,13 +114,13 @@ function MarksheetDesignModal({ open, selectedDesignId, onClose, onSelect }) {
           )}
         </div>
 
-        <div className="flex justify-end gap-3 border-t border-white/10 px-6 py-4">
-          <button type="button" onClick={onClose} className="rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/5">Cancel</button>
+        <div className="flex shrink-0 justify-end gap-2 border-t border-white/10 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
+          <button type="button" onClick={onClose} className="flex-1 rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 sm:flex-none">Cancel</button>
           <button
             type="button"
             onClick={applySelection}
             disabled={!pendingDesignId}
-            className="rounded-lg bg-[#9b1d31] px-5 py-2 text-sm font-semibold text-white shadow-md hover:bg-[#811729] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex-1 rounded-lg bg-[#9b1d31] px-5 py-2 text-sm font-semibold text-white shadow-md hover:bg-[#811729] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
           >
             Use this design
           </button>

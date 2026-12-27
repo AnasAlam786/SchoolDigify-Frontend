@@ -1,0 +1,37 @@
+.card{width:54mm;height:85.6mm;overflow:hidden;display:flex;flex-direction:column;flex:0 0 auto;color:#1f2a44;font-family:Inter,system-ui,sans-serif;background:linear-gradient(#d9efff 0,#fff1d6 38mm,#fff 38mm);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:where(.card *){box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+[data-fit]{overflow:hidden;overflow-wrap:break-word}
+header{position:relative;z-index:2;flex:0 0 12.6mm;display:flex;align-items:center;gap:1.8mm;padding:1.6mm 3mm 0}
+.logo{flex:0 0 9mm;height:9mm;width:9mm;border-radius:50%;background:#fff;padding:.5mm;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.school{flex:1;min-width:0}
+#school-name{max-height:7.8mm;font-size:7.4pt;font-weight:900;line-height:1.14}
+#school-udise{display:block;font-size:5pt;font-weight:700;color:#35607f;margin-top:.4mm}
+#school-udise::before{content:"UDISE "}
+.hero{flex:0 0 27mm;position:relative}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.portrait{position:absolute;left:14.2mm;top:.4mm;width:25.6mm;height:25.6mm;padding:.9mm;border-radius:50%;background:#ffc94d}
+.frame{width:100%;height:100%;border-radius:50%;border:.8mm solid #fff;overflow:hidden;background:radial-gradient(circle at 50% 38%,#b8cbe0 0 4.2mm,transparent 4.3mm),radial-gradient(circle at 50% 108%,#b8cbe0 0 10mm,#eef5fc 10.1mm)}
+#student-image{width:100%;height:100%;object-fit:cover;object-position:top center}
+.session{position:absolute;left:2.6mm;top:8mm;text-align:center;font-size:6pt;font-weight:900;line-height:1.25;white-space:nowrap}
+.session::before{content:"Session";display:block;font-size:4.8pt;font-weight:600;color:#4d6680}
+.identity{position:relative;z-index:2;flex:0 0 10.4mm;text-align:center;padding:0 3mm}
+#student-name{max-height:6mm;font-size:12pt;font-weight:900;line-height:1.08;letter-spacing:-.2px}
+.chip{display:inline-block;margin-top:.5mm;padding:.5mm 2.4mm;border-radius:3mm;background:#ffe3da;color:#a3361d;font-size:6.2pt;font-weight:800;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden}
+.chip::before{content:"Class ";font-weight:600}
+.info{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 16mm;align-content:center;gap:.9mm 2mm;padding:0 3.6mm}
+.info label{display:block;font-size:4.8pt;font-weight:600;color:#5b7089;line-height:1.2}
+.info [data-field]{font-size:6.4pt;font-weight:700;line-height:1.14}
+#student-dob,#student-phone{max-height:2.8mm;white-space:nowrap}
+#student-father{max-height:4.8mm}
+#student-address{max-height:5.2mm;font-size:5.6pt}
+.proof{flex:0 0 12.6mm;display:flex;align-items:flex-end;gap:3mm;padding:0 3.6mm .6mm}
+#student-qr{flex:0 0 12.2mm;height:12.2mm;align-items:center;justify-content:center;background:#fff;border:.3mm solid #cfdbe8;border-radius:1.5mm;overflow:hidden}
+#student-qr-code{display:flex}
+.sign{flex:1;min-width:0;text-align:center}
+.sign div{height:6mm;display:flex;align-items:flex-end;justify-content:center;border-bottom:.25mm solid #9db2c8}
+.sign img{max-width:100%;max-height:6mm;object-fit:contain}
+.sign span{display:block;margin-top:.4mm;font-size:5pt;font-weight:700;color:#4d6680}
+footer{flex:0 0 8.4mm;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 3mm;text-align:center;background:#dff4ea;border-top:.5mm solid #9fdcc0}
+#school-address{max-width:100%;max-height:4.4mm;font-size:5.2pt;font-weight:600;line-height:1.16}
+#school-phone{font-size:6.4pt;font-weight:900;color:#0d6148;line-height:1.15;white-space:nowrap}

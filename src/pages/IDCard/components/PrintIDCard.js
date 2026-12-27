@@ -140,18 +140,18 @@ export function PrintIDCard(studentsData, schoolData, design) {
                 .print-page {
                     display: grid; 
 
-                    width: calc(210mm - 10mm);
-                    height: calc(297mm - 10mm);
+                    width: calc(297mm - 10mm);
+                    height: calc(210mm - 10mm);
                     margin: 5mm;
 
-                    grid-template-columns: repeat(3, max-content); 
-                    grid-template-rows: repeat(3, max-content);
+                    grid-template-columns: repeat(5, max-content); 
+                    grid-template-rows: repeat(2, max-content);
 
-                    column-gap: 5mm; row-gap: 5mm; 
+                    column-gap: 4mm; row-gap: 5mm; 
                     
 
                     justify-content:center;   /* horizontal center */
-                    align-content:start;      /* top */
+                    align-content:center;
 
                     box-sizing: border-box; 
                     page-break-after: always;
@@ -160,17 +160,27 @@ export function PrintIDCard(studentsData, schoolData, design) {
                 .print-card {
                     display: block;
 
-                    width: fit-content;
-                    height: fit-content;
+                    width: 54mm;
+                    height: 85.6mm;
 
                     break-inside: avoid;
                     page-break-inside: avoid;
+                }
+                .print-card > * {
+                    width: 54mm !important;
+                    height: 85.6mm !important;
+                    margin: 0 !important;
+                }
+                .id-card-container,
+                .card {
+                    break-after: auto !important;
+                    page-break-after: auto !important;
                 }
                 @media print {
                     body { margin:0; padding:0; }
                     .print-card { position:relative; }
                 }
-                @page { size: A4; margin: 0mm;}
+                @page { size: A4 landscape; margin: 0mm;}
             </style>
 
 
@@ -202,22 +212,24 @@ export function PrintIDCard(studentsData, schoolData, design) {
 
     doc.close();
 
-    const page = doc.createElement("div");
-    page.className = "print-page";
+    for (let index = 0; index < studentsData.length; index += 10) {
+        const page = doc.createElement("div");
+        page.className = "print-page";
 
-    studentsData.forEach((student) => {
-        const card = makePrintableCard(
-            student, schoolData, design
-        );
-        if (!card) return;
+        studentsData.slice(index, index + 10).forEach((student) => {
+            const card = makePrintableCard(
+                student, schoolData, design
+            );
+            if (!card) return;
 
-        const cardWrap = doc.createElement("div");
-        cardWrap.className = "print-card";
-        cardWrap.appendChild(card);
-        page.appendChild(cardWrap);
-    });
+            const cardWrap = doc.createElement("div");
+            cardWrap.className = "print-card";
+            cardWrap.appendChild(card);
+            page.appendChild(cardWrap);
+        });
 
-    doc.body.appendChild(page);
+        doc.body.appendChild(page);
+    }
 
     const images = Array.from(doc.images);
     const fontReady = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();

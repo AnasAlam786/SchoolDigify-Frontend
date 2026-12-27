@@ -1,32 +1,20 @@
-import htmlTemplate from "./hangingIDCard.html?raw";
-import cssText from "./hangingIDCard.css?raw";
+import htmlTemplate from "./pastelBloomIDCard.html?raw";
+import cssText from "./pastelBloomIDCard.css?raw";
 import signatureFontUrl from "../../../../assets/Bastliga One.ttf?url";
 import { createStudentQRCode } from "../studentQRCode";
 
-class IDCard extends HTMLElement {
+class PastelBloomIDCard extends HTMLElement {
   static htmlTemplate = htmlTemplate;
   static cssSheet = null;
   static loadingPromise = null;
   static imageCache = new Map();
+  static fontAdded = false;
 
   static observedAttributes = [
-    "school-name",
-    "school-udise",
-    "school-logo",
-    "session-year",
-    "qr-value",
-    "student-image",
-    "student-name",
-    "student-father",
-    "student-class-roll",
-    "student-dob",
-    "student-phone",
-    "student-address",
-    "teacher-sign",
-    "teacher-name",
-    "principal-sign",
-    "principal-name",
-    "school-address",
+    "school-name", "school-udise", "school-logo", "session-year", "qr-value",
+    "student-image", "student-name", "student-father", "student-class-roll",
+    "student-dob", "student-phone", "student-address", "teacher-sign",
+    "teacher-name", "principal-sign", "principal-name", "school-address",
     "school-phone",
   ];
 
@@ -35,17 +23,14 @@ class IDCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
   }
 
-
   async loadSchoolLogo(url, img) {
-    if (IDCard.imageCache.has(url)) {
-      const cached = IDCard.imageCache.get(url);
-
-      if (cached instanceof Promise) {
+    if (PastelBloomIDCard.imageCache.has(url)) {
+      const cached = PastelBloomIDCard.imageCache.get(url);
+      try {
         img.src = await cached;
-      } else {
-        img.src = cached;
+      } catch {
+        img.removeAttribute("src");
       }
-
       return;
     }
 
@@ -54,59 +39,60 @@ class IDCard extends HTMLElement {
         if (!response.ok) {
           throw new Error(`Image request failed: ${response.status}`);
         }
-
         return response.blob();
       })
       .then(blob => {
         const blobUrl = URL.createObjectURL(blob);
-
-        IDCard.imageCache.set(url, blobUrl);
-
+        PastelBloomIDCard.imageCache.set(url, blobUrl);
         return blobUrl;
       });
 
     // Store Promise immediately.
     // Other cards will wait for this same request.
-    IDCard.imageCache.set(url, loading);
+    PastelBloomIDCard.imageCache.set(url, loading);
 
     try {
       img.src = await loading;
     } catch (error) {
-      IDCard.imageCache.delete(url);
+      PastelBloomIDCard.imageCache.delete(url);
       console.error("School logo loading failed:", error);
     }
   }
 
   connectedCallback() {
     try {
-      if (!IDCard.cssSheet) {
-
-        IDCard.cssSheet = new CSSStyleSheet();
-        IDCard.cssSheet.replaceSync(
+      if (!PastelBloomIDCard.cssSheet) {
+        PastelBloomIDCard.cssSheet = new CSSStyleSheet();
+        PastelBloomIDCard.cssSheet.replaceSync(
           cssText.replaceAll("__SIGNATURE_FONT_URL__", signatureFontUrl)
         );
       }
 
-      this.shadowRoot.innerHTML = IDCard.htmlTemplate;
-      this.shadowRoot.adoptedStyleSheets = [IDCard.cssSheet];
+      // @font-face inside a shadow stylesheet is not registered by browsers.
+      if (!PastelBloomIDCard.fontAdded) {
+        document.fonts.add(new FontFace("Bastliga One", `url("${signatureFontUrl}")`));
+        PastelBloomIDCard.fontAdded = true;
+      }
+
+      this.shadowRoot.innerHTML = PastelBloomIDCard.htmlTemplate;
+      this.shadowRoot.adoptedStyleSheets = [PastelBloomIDCard.cssSheet];
 
       this.updateContent();
       this.updateStudentQRCode();
+      document.fonts.addEventListener("loadingdone", this.fitText);
     } catch (error) {
-      console.error("Error loading ID card:", error);
-
+      console.error("Error loading Pastel Bloom ID card:", error);
       this.shadowRoot.innerHTML = `
-        <div style="
-          padding: 20px;
-          color: red;
-          border: 1px solid red;
-          border-radius: 8px;
-        ">
-          <h3>Error Loading ID Card</h3>
+        <div style="padding:20px;color:red;border:1px solid red;border-radius:8px;">
+          <h3>Error Loading Pastel Bloom ID Card</h3>
           <p>${error.message}</p>
         </div>
       `;
     }
+  }
+
+  disconnectedCallback() {
+    document.fonts.removeEventListener("loadingdone", this.fitText);
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -124,16 +110,19 @@ class IDCard extends HTMLElement {
       const el = this.shadowRoot.getElementById(id);
       if (!el) return;
 
-      const value = this.getAttribute(attr) || "Unknown";
+      const value = this.getAttribute(attr)?.trim();
 
       if (el.tagName.toLowerCase() === "img") {
-        if (attr === "school-logo") {
+        if (!value) {
+          el.removeAttribute("src");
+        } else if (attr === "school-logo") {
           this.loadSchoolLogo(value, el);
-        } else {
+        } else if (el.getAttribute("src") !== value) {
+          el.onerror = () => el.removeAttribute("src");
           el.src = value;
         }
       } else {
-        el.textContent = value;
+        el.textContent = value || "Unknown";
       }
     };
 
@@ -155,7 +144,23 @@ class IDCard extends HTMLElement {
     this.updateSignature("principal-sign", "principal-name");
     set("school-address", "school-address");
     set("school-phone", "school-phone");
+
+    requestAnimationFrame(this.fitText);
   }
+
+  // Shrinks long text (to 65% at most) until it fits its box.
+  fitText = () => {
+    this.shadowRoot.querySelectorAll("[data-fit]").forEach(el => {
+      el.style.fontSize = "";
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      const min = size * 0.65;
+      while (size > min &&
+        (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth)) {
+        size -= 0.25;
+        el.style.fontSize = `${size}px`;
+      }
+    });
+  };
 
   updateStudentQRCode() {
     const qrContainer = this.shadowRoot.getElementById("student-qr");
@@ -199,4 +204,4 @@ class IDCard extends HTMLElement {
   }
 }
 
-customElements.define("hanging-image-icard", IDCard);
+customElements.define("pastel-bloom-icard", PastelBloomIDCard);
