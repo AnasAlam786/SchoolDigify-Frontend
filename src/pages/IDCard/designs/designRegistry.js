@@ -6,8 +6,8 @@ import kidsHTML from "./kidsIDCard/kidsIDCard.html?raw";
 import kidsCSS from "./kidsIDCard/kidsIDCard.css?raw";
 import "./kidsIDCard/kidsIDCard.js";
 
-import sunriseScholarHTML from "./sunriseScholar/SunriseScholar.html?raw";
-import sunriseScholarCSS from "./sunriseScholar/SunriseScholar.css?raw";
+import sunriseScholarHTML from "./sunriseScholar/sunriseScholar.html?raw";
+import sunriseScholarCSS from "./sunriseScholar/sunriseScholar.css?raw";
 import "./sunriseScholar/sunriseScholar.js";
 
 import marigoldArchHTML from "./marigoldArch/marigoldArch.html?raw";
