@@ -205,7 +205,9 @@ function AddStudent() {
   const runValidation = () => {
     const newErrors = {};
     requiredFields.forEach((field) => {
-      if (!form[field]) newErrors[field] = 'This field is required.';
+      if (form[field] === null || form[field] === undefined || form[field] === '') {
+        newErrors[field] = 'This field is required.';
+      }
     });
 
     if (form.PHONE && !/^\d{10}$/.test(form.PHONE)) {
@@ -221,7 +223,7 @@ function AddStudent() {
     }
     return newErrors;
   };
-
+  
   const handleSubmit = async (event) => {
     console.log(form, studentImage)
     event.preventDefault();
@@ -437,8 +439,8 @@ function AddStudent() {
                   disabled={reviewSubmitBtn}
                   className={`w-full md:w-full px-6 py-2.5 rounded-lg text-white font-semibold text-sm transition shadow-md flex items-center justify-center gap-2 
                     ${reviewSubmitBtn
-                    ? "bg-green-500 cursor-not-allowed opacity-80"
-                    : "bg-green-600 hover:bg-green-500"
+                      ? "bg-green-500 cursor-not-allowed opacity-80"
+                      : "bg-green-600 hover:bg-green-500"
                     }`}
                 >
                   {reviewSubmitBtn && (

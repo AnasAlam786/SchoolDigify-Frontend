@@ -26,7 +26,7 @@ const defaultFormState = {
   Height: '',
   Weight: '',
   BLOOD_GROUP: '',
-  is_admitted_new: null,
+  admitted_as_new: null,
   admission_session_id: '',
   admission_class_id: '', // id of admission class
   Admission_Class: '',   //name of admission class will not update in db
@@ -240,7 +240,10 @@ function EditStudent() {
     const newErrors = {};
 
     requiredFields.forEach((field) => {
-      if (!form[field]) newErrors[field] = 'This field is required.';
+
+      if (form[field] === null || form[field] === undefined || form[field] === '') {
+        newErrors[field] = 'This field is required.';
+      }
     });
 
     if (form.PHONE && !/^\d{10}$/.test(form.PHONE)) {
@@ -261,11 +264,13 @@ function EditStudent() {
     
     event.preventDefault();
     setErrors({});
+
+    console.log("Form data before validation:", form);
     
 
     const validationErrors = runValidation();
     console.log("Validation errors:", validationErrors);
-    
+       
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
