@@ -1,5 +1,16 @@
 import usePermission from '../../../hooks/usePermission'
 import { LoaderCircle } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { getMarksheetImage } from '../utils/marksheetImage'
+
+const PremiumLoader = ({ compact = false }) => (
+  <span
+    aria-hidden="true"
+    className={`premium-loader ${compact ? 'premium-loader--compact' : ''}`}
+  >
+    <span className="premium-loader__orbit"></span>
+  </span>
+)
 
 const getOrderedExamNames = (student) => {
   const marks = student?.marks || {}
@@ -43,9 +54,64 @@ const formatPercentage = (value) => {
 }
 
 function MarksTable(
-  { students, selectedIds, setSelectedIds, handlePrintCertificate, handlePrintResult, marksheetLoading }) {
+  {
+    students,
+    selectedIds,
+    setSelectedIds,
+    handlePrintCertificate,
+    handlePrintResult,
+    marksheetLoading,
+    selectedDesign,
+    selectedClass,
+    handleWhatsApp,
+  }) {
 
   const { hasPermission, PERMISSIONS } = usePermission()
+  const [actionLoading, setActionLoading] = useState(null)
+  const jpgCache = useRef(new Map())
+
+  const safeFileName = (student) => {
+    const name = String(student.STUDENTS_NAME || 'student')
+      .trim().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')
+    return `${name || 'student'}-marksheet.jpg`
+  }
+
+  const downloadBlob = (blob, filename) => {
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  const createMarksheetBlob = async (student) => {
+    const cacheKey = `${selectedClass}-${selectedDesign?.id || 'default'}-${student.student_session_id}`
+    if (jpgCache.current.has(cacheKey)) return jpgCache.current.get(cacheKey)
+
+    const blob = await getMarksheetImage({
+      student,
+      classId: selectedClass,
+      designId: selectedDesign?.id,
+    })
+    jpgCache.current.set(cacheKey, blob)
+    return blob
+  }
+
+  const handleSave = async (student) => {
+    const key = `save-${student.student_session_id}`
+    setActionLoading(key)
+    try {
+      downloadBlob(await createMarksheetBlob(student), safeFileName(student))
+    } catch (error) {
+      console.error(error)
+      window.alert(error.message || 'Failed to save marksheet.')
+    } finally {
+      setActionLoading(null)
+    }
+  }
 
   const renderHeaderCell = (examName, examData) => {
     const isGrandTotal = examName.includes('G. Total') || examName.includes('Grand')
@@ -179,31 +245,75 @@ function MarksTable(
                         <p className="text-xs text-blue-300 mb-1">Rank</p>
                         <p className="text-sm md:text-base font-bold text-blue-200">#{student.overall_rank}</p>
                       </div>
+
+                      <div className="px-4 py-2.5 bg-gradient-to-r from-[#1A1A1A]/90 to-[#232323]/70 rounded-xl border border-gray-700/60">
+                        <p className="text-xs text-gray-300 mb-1">Phone</p>
+                        <div className="flex items-center gap-2">
+                          {student.PHONE ? (
+                            <a
+                              href={`tel:${String(student.PHONE).replace(/[^\d+]/g, '')}`}
+                              className="text-sm md:text-base font-semibold text-white hover:text-blue-300 transition-colors"
+                              title={`Call ${student.PHONE}`}
+                            >
+                              {student.PHONE}
+                            </a>
+                          ) : (
+                            <span className="text-sm md:text-base font-semibold text-gray-400">Not provided</span>
+                          )}
+                          {student.PHONE && (
+                            <button
+                              type="button"
+                              onClick={() => handleWhatsApp(student.student_session_id)}
+                              className="text-green-400 hover:text-green-300 transition-colors"
+                              title="Open WhatsApp chat"
+                              aria-label={`Open WhatsApp chat for ${student.PHONE}`}
+                            >
+                              <i className="fab fa-whatsapp text-lg" aria-hidden="true"></i>
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
 
               {hasPermission(PERMISSIONS.GET_RESULT) && (
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <button
-                    type="button"
-                    disabled={Boolean(marksheetLoading)}
-                    aria-busy={isPrintingResult}
-                    className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-3 px-5 md:px-6 rounded-xl text-sm md:text-base font-medium flex items-center justify-center gap-3 transition-all duration-200 shadow-lg hover:shadow-xl group disabled:cursor-wait disabled:opacity-70"
-                    onClick={() => handlePrintResult(new Set([student.student_session_id]), 'student')}
-                  >
-                    {isPrintingResult ? (
-                      <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <i className="fas fa-print text-sm group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                    )}
-                    <span>{isPrintingResult ? 'Preparing…' : 'Print Result'}</span>
-                  </button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={actionLoading === `save-${student.student_session_id}` || actionLoading === `share-${student.student_session_id}`}
+                      className="w-12 h-12 shrink-0 bg-[#242424] hover:bg-[#303030] text-white rounded-xl flex items-center justify-center transition-all border border-gray-700 disabled:opacity-70"
+                      onClick={() => handleSave(student)}
+                      title={actionLoading === `save-${student.student_session_id}` ? 'Saving marksheet' : 'Save marksheet'}
+                      aria-label={actionLoading === `save-${student.student_session_id}` ? 'Saving marksheet' : 'Save marksheet'}
+                    >
+                      {actionLoading === `save-${student.student_session_id}` ? (
+                        <PremiumLoader compact />
+                      ) : (
+                        <i className="fas fa-download" aria-hidden="true"></i>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={Boolean(marksheetLoading)}
+                      aria-busy={isPrintingResult}
+                      className="h-12 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-3 px-5 md:px-6 rounded-xl text-sm md:text-base font-medium flex items-center justify-center gap-3 transition-all duration-200 shadow-lg hover:shadow-xl group disabled:cursor-wait disabled:opacity-70"
+                      onClick={() => handlePrintResult(new Set([student.student_session_id]), 'student')}
+                    >
+                      {isPrintingResult ? (
+                        <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <i className="fas fa-print text-sm group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+                      )}
+                      <span>{isPrintingResult ? 'Preparing…' : 'Print Result'}</span>
+                    </button>
+                  </div>
 
                   <button
                     type="button"
-                    className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white py-3 px-5 md:px-6 rounded-xl text-sm md:text-base font-medium flex items-center justify-center gap-3 transition-all duration-200 shadow-lg hover:shadow-xl group"
+                    className="h-12 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white py-3 px-5 md:px-6 rounded-xl text-sm md:text-base font-medium flex items-center justify-center gap-3 transition-all duration-200 shadow-lg hover:shadow-xl group"
                     onClick={() => handlePrintCertificate(new Set([student.student_session_id]))}
                   >
                     <i className="fas fa-certificate text-sm group-hover:scale-110 transition-transform"></i>
@@ -384,6 +494,7 @@ function MarksTable(
           </div>
         )
       })}
+
     </div>
   )
 }

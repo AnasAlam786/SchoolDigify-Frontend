@@ -61,7 +61,6 @@
 .school-head { flex: 1; min-width: 0; min-height: 10mm; display: flex; flex-direction: column; justify-content: center; gap: 0.6mm; }
 #school-name { max-height: 7.6mm; overflow: hidden; font-size: 7.6pt; font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; }
 #school-UDISE { font-size: 5pt; font-weight: 700; color: #ffd27a; line-height: 1.1; white-space: nowrap; }
-#school-UDISE::before { content: "UDISE "; font-weight: 500; }
 
 .card-body {
   flex: 1;

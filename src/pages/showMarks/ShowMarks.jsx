@@ -12,6 +12,7 @@ import { ErrorState, NoClassSelectedState, NoStudentsState, SkeletonLoader } fro
 
 import './style/ShowMarks.css'
 import usePermission from '../../hooks/usePermission'
+import { sendWhatsAppMessage } from '../utils/sendWhatsAppMessage'
 
 function ShowMarks() {
 
@@ -228,6 +229,20 @@ function ShowMarks() {
     }
   }
 
+  const handleWhatsApp = async (studentId) => {
+    try {
+      const response = await apiGet(`/api/create_watsapp_message_api?student_id=${encodeURIComponent(studentId)}`)
+      const data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to get student WhatsApp number.')
+      }
+      sendWhatsAppMessage(data.phone, '')
+    } catch (error) {
+      console.error(error)
+      window.alert(error.message || 'Failed to open WhatsApp.')
+    }
+  }
+
 
   return (
     <div className="mx-auto">
@@ -281,6 +296,9 @@ function ShowMarks() {
           handlePrintCertificate={handlePrintCertificate}
           handlePrintResult={handlePrintResult}
           marksheetLoading={marksheetLoading}
+          selectedDesign={selectedDesign}
+          selectedClass={selectedClass}
+          handleWhatsApp={handleWhatsApp}
         />
       ) : selectedClass ? (
         <NoStudentsState onRetry={() => loadMarksheets(selectedClass)} />
