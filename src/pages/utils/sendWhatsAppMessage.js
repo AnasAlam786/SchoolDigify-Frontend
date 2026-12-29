@@ -12,7 +12,7 @@ export async function sendMessage(studentId) {
     const data = await resp.json();
 
     if (!resp.ok) {
-      throw new Error(data.message);
+      throw new Error(data.error || "Failed to fetch WhatsApp message data.");
     }
 
     sendWhatsAppMessage(data.phone, data.watsapp_message);

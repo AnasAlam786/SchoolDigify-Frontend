@@ -1,45 +1,12 @@
 import { Check, Palette, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { apiGet } from '../../../api/api'
+import { useState } from 'react'
+import { MARKSHEET_CONFIG } from '../marksheetDesign/designDirectory'
 
 function MarksheetDesignModal({ open, selectedDesignId, onClose, onSelect }) {
-  const [designs, setDesigns] = useState([])
+  const [designs] = useState(
+    Object.entries(MARKSHEET_CONFIG.designs).map(([id, design]) => ({ id, ...design })),
+  )
   const [pendingDesignId, setPendingDesignId] = useState(selectedDesignId)
-  const [isLoading, setIsLoading] = useState(false)
-  const [loadError, setLoadError] = useState('')
-
-  useEffect(() => {
-    if (!open) return
-
-    const loadDesigns = async () => {
-      setIsLoading(true)
-      setLoadError('')
-      try {
-        const response = await apiGet('/api/marksheet_designs')
-        const data = await response.json()
-        if (response.ok) {
-          const availableDesigns = Array.isArray(data.designs) ? data.designs : []
-          setDesigns(availableDesigns)
-          const selectedDesignIsAvailable = availableDesigns.some((design) => design.id === selectedDesignId)
-          setPendingDesignId(
-            (selectedDesignIsAvailable && selectedDesignId)
-            || availableDesigns.find((design) => design.id === data.default_design_id)?.id
-            || availableDesigns[0]?.id
-            || null,
-          )
-        } else {
-          setLoadError(data.message || data.error || 'Unable to load marksheet designs.')
-        }
-      } catch (error) {
-        setLoadError(error.message || 'Unable to load marksheet designs.')
-        console.error(error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    loadDesigns()
-  }, [open, selectedDesignId])
 
   if (!open) return null
 
@@ -72,11 +39,7 @@ function MarksheetDesignModal({ open, selectedDesignId, onClose, onSelect }) {
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 md:max-h-[62vh] md:flex-none">
-          {isLoading ? (
-            <p className="py-12 text-center text-sm text-slate-400">Loading designs...</p>
-          ) : loadError ? (
-            <p className="py-12 text-center text-sm text-red-300">{loadError}</p>
-          ) : designs.length === 0 ? (
+          {designs.length === 0 ? (
             <p className="py-12 text-center text-sm text-slate-400">No complete marksheet designs are available.</p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

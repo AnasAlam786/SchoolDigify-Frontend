@@ -255,7 +255,7 @@ body {
 
 @font-face {
   font-family: "Bastliga One";
-  src: url("./assets/Bastliga One.ttf") format("truetype");
+  src: url("./assets/fonts/BastligaOne.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;

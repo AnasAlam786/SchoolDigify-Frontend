@@ -1,7 +1,7 @@
 import htmlTemplate from "./marigoldArch.html?raw";
 import cssText from "./marigoldArch.css?raw";
-import signatureFontUrl from "../../../../assets/Bastliga One.ttf?url";
-import { createStudentQRCode } from "../studentQRCode";
+import signatureFontUrl from "../../../../assets/fonts/BastligaOne.ttf?url";
+import { createStudentQRCode } from "../../../utils/studentQRCode.js";
 
 class MarigoldArchIDCard extends HTMLElement {
   static htmlTemplate = htmlTemplate;

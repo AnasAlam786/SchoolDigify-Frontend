@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { NoStaff } from "./PageStatus"
-import femaleTeacher from "../../../assets/femaleTeacher.jpg"
-import maleTeacher from "../../../assets/maleTeacher.jpg"
 import { apiPostFormData } from "../../../api/api";
 import StaffFingerprintModal from './StaffFingerprintModal'
+
+import { MaleTeacher, FemaleTeacher } from "../../../assets/iconsDirectory";
 
 const roleBadgeClasses = {
   Teacher: 'badge-teacher',
@@ -42,7 +42,7 @@ function StaffList({ teachers, totalClasses, onResetFilters, onDeleteSuccess, on
       return teacher.image
     }
 
-    return teacher.gender === 'Male' ? maleTeacher : femaleTeacher
+    return teacher.gender === 'Male' ? MaleTeacher : FemaleTeacher
   }
 
   const getAccessLevel = teacher => {

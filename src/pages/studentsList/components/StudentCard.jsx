@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { sendWhatsAppMessage } from "../../utils/sendWhatsAppMessage";
-import boyImage from "../../../assets/no-student-boy-image.png";
-import girlImage from "../../../assets/no-student-girl-image.png";
 import { printAdmissionForm } from '../../utils/printAdmissionForm';
 import usePermission from "../../../hooks/usePermission";
 import ImageUploader from "../../utils/ImageUploader/ImageUploader.jsx";
 import { apiPostFormData } from "../../../api/api";
+
+import { NoStudentBoyImage, NoStudentGirlImage } from "../../../assets/iconsDirectory";
 
 
 
@@ -22,7 +22,7 @@ function getImageUrl(student) {
     }
 
     return student.GENDER?.toLowerCase() === "male"
-        ? boyImage : girlImage;
+        ? NoStudentBoyImage : NoStudentGirlImage;
 }
 
 function StudentCard({ student, onViewDetails, onPayFees, onImageUpdated }) {

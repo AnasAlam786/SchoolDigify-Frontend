@@ -14,7 +14,7 @@ import marigoldArchHTML from "./marigoldArch/marigoldArch.html?raw";
 import marigoldArchCSS from "./marigoldArch/marigoldArch.css?raw";
 import "./marigoldArch/marigoldArch.js";
 
-import signatureFontUrl from "../../../assets/Bastliga One.ttf?url";
+import signatureFontUrl from "../../../assets/fonts/BastligaOne.ttf?url";
 
 export const ID_CARD_DESIGNS = {
     pastelBloomIDCard: {

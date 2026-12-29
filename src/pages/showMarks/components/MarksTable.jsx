@@ -3,6 +3,8 @@ import { LoaderCircle } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { getMarksheetImage } from '../utils/marksheetImage'
 
+import { sendWhatsAppMessage } from '../../utils/sendWhatsAppMessage'
+
 const PremiumLoader = ({ compact = false }) => (
   <span
     aria-hidden="true"
@@ -63,7 +65,9 @@ function MarksTable(
     marksheetLoading,
     selectedDesign,
     selectedClass,
-    handleWhatsApp,
+    schoolData,
+    sessionData,
+    signatureDetails,
   }) {
 
   const { hasPermission, PERMISSIONS } = usePermission()
@@ -88,13 +92,26 @@ function MarksTable(
   }
 
   const createMarksheetBlob = async (student) => {
-    const cacheKey = `${selectedClass}-${selectedDesign?.id || 'default'}-${student.student_session_id}`
+    const cacheKey = [
+      selectedClass,
+      selectedDesign?.id || 'default',
+      student.student_session_id,
+      signatureDetails.teacherSign,
+      signatureDetails.teacherName,
+      signatureDetails.principalSign,
+      signatureDetails.principalName,
+    ].join('-')
     if (jpgCache.current.has(cacheKey)) return jpgCache.current.get(cacheKey)
 
     const blob = await getMarksheetImage({
       student,
-      classId: selectedClass,
       designId: selectedDesign?.id,
+      school: schoolData,
+      session: sessionData,
+      teacherSign: signatureDetails.teacherSign,
+      teacherName: signatureDetails.teacherName,
+      principalSign: signatureDetails.principalSign,
+      principalName: signatureDetails.principalName,
     })
     jpgCache.current.set(cacheKey, blob)
     return blob
@@ -193,130 +210,150 @@ function MarksTable(
             key={student.student_session_id}
             className="marks-card bg-[#1A1A1A] backdrop-blur-sm mt-6 border border-gray-800 shadow-xl 
                 hover:shadow-2xl transition-all duration-300 rounded-2xl overflow-hidden">
-            <div className="p-5 flex flex-col lg:flex-row lg:items-start justify-between gap-1 bg-[#1A1A1A]">
-              <div className="flex-1">
-                <div className="flex items-start gap-4 mb-4">
-                  {hasPermission(PERMISSIONS.GET_RESULT) && (
-                    <div className="relative mt-1">
-                      <input
-                        type="checkbox"
-                        className="student-checkbox absolute opacity-0 w-6 h-6 cursor-pointer z-10"
-                        value={student.student_id}
-                        id={`student-${student.student_session_id}`}
-                        checked={isSelected}
-                        onChange={() => onToggleSelection(student.student_session_id)}
-                      />
 
-                      <div className="w-6 h-6 md:w-7 md:h-7 rounded-lg border-2 border-gray-600 bg-[#1A1A1A]/70 
-                          flex items-center justify-center transition-all duration-200 checkbox-ui group 
-                          hover:border-blue-500">
-                        <svg
-                          className="w-4 h-4 text-white hidden check-icon"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24" >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex-1">
-                    <div className="mb-2">
-                      <h3 className="text-xl md:text-2xl font-bold text-white mb-1">{student.STUDENTS_NAME}</h3>
-                      <p className="text-gray-300 text-sm md:text-base">
-                        <i className="fas fa-user-friends mr-2"></i>
-                        Father: {student.FATHERS_NAME}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap gap-3 mt-4">
-                      <div className="px-4 py-2.5 bg-gradient-to-r from-[#1A1A1A]/90 to-[#232323]/70 rounded-xl border border-gray-700/60">
-                        <p className="text-xs text-gray-300 mb-1">Roll</p>
-                        <p className="text-sm md:text-base font-semibold text-white">{student.ROLL}</p>
-                      </div>
-
-                      <div className="px-4 py-2.5 bg-gradient-to-r from-[#1A1A1A]/90 to-[#232323]/70 rounded-xl border border-gray-700/60">
-                        <p className="text-xs text-gray-300 mb-1">Class</p>
-                        <p className="text-sm md:text-base font-semibold text-white">{student.CLASS}</p>
-                      </div>
-
-                      <div className="px-4 py-2.5 bg-gradient-to-r from-blue-950/60 to-blue-900/50 rounded-xl border border-blue-800/50">
-                        <p className="text-xs text-blue-300 mb-1">Rank</p>
-                        <p className="text-sm md:text-base font-bold text-blue-200">#{student.overall_rank}</p>
-                      </div>
-
-                      <div className="px-4 py-2.5 bg-gradient-to-r from-[#1A1A1A]/90 to-[#232323]/70 rounded-xl border border-gray-700/60">
-                        <p className="text-xs text-gray-300 mb-1">Phone</p>
-                        <div className="flex items-center gap-2">
-                          {student.PHONE ? (
-                            <a
-                              href={`tel:${String(student.PHONE).replace(/[^\d+]/g, '')}`}
-                              className="text-sm md:text-base font-semibold text-white hover:text-blue-300 transition-colors"
-                              title={`Call ${student.PHONE}`}
-                            >
-                              {student.PHONE}
-                            </a>
-                          ) : (
-                            <span className="text-sm md:text-base font-semibold text-gray-400">Not provided</span>
-                          )}
-                          {student.PHONE && (
-                            <button
-                              type="button"
-                              onClick={() => handleWhatsApp(student.student_session_id)}
-                              className="text-green-400 hover:text-green-300 transition-colors"
-                              title="Open WhatsApp chat"
-                              aria-label={`Open WhatsApp chat for ${student.PHONE}`}
-                            >
-                              <i className="fab fa-whatsapp text-lg" aria-hidden="true"></i>
-                            </button>
-                          )}
-                        </div>
-                      </div>
+<div
+              className={`grid grid-cols-1 gap-4 bg-[#1A1A1A] p-4 transition-shadow sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-8 lg:gap-y-5 ${
+                isSelected ? 'shadow-[inset_3px_0_0_0_#6366f1]' : ''
+              }`}
+            >
+              {/* Identity */}
+              <div className="flex min-w-0 items-start gap-3.5 lg:col-start-1 lg:row-start-1">
+                {hasPermission(PERMISSIONS.GET_RESULT) && (
+                  <div className="relative mt-0.5 h-6 w-6 shrink-0">
+                    <input
+                      type="checkbox"
+                      className="student-checkbox peer absolute -left-2 -top-2 z-10 m-0 h-10 w-10 cursor-pointer opacity-0"
+                      value={student.student_id}
+                      id={`student-${student.student_session_id}`}
+                      checked={isSelected}
+                      onChange={() => onToggleSelection(student.student_session_id)}
+                    />
+                    <div
+                      className={`checkbox-ui flex h-6 w-6 items-center justify-center rounded-lg border-2 transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-400/70 ${
+                        isSelected
+                          ? 'border-indigo-500 bg-indigo-500'
+                          : 'border-gray-600 bg-white/[0.03] peer-hover:border-indigo-400'
+                      }`}
+                    >
+                      <svg
+                        className={`check-icon h-4 w-4 text-white ${isSelected ? 'block' : 'hidden'}`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+                      </svg>
                     </div>
                   </div>
+                )}
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <h3 className="min-w-0 break-words text-xl font-semibold leading-7 tracking-tight text-white">
+                      {student.STUDENTS_NAME}
+                    </h3>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-0.5 text-xs text-amber-200/80">
+                      Rank
+                      <span className="font-bold tabular-nums text-amber-300">#{student.overall_rank}</span>
+                    </span>
+                  </div>
+                  <p className="mt-1 flex items-center gap-2 text-sm text-gray-400">
+                    <i className="fas fa-user-friends text-xs" aria-hidden="true"></i>
+                    <span className="min-w-0 break-words">Father: {student.FATHERS_NAME}</span>
+                  </p>
                 </div>
               </div>
 
-              {hasPermission(PERMISSIONS.GET_RESULT) && (
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={actionLoading === `save-${student.student_session_id}` || actionLoading === `share-${student.student_session_id}`}
-                      className="w-12 h-12 shrink-0 bg-[#242424] hover:bg-[#303030] text-white rounded-xl flex items-center justify-center transition-all border border-gray-700 disabled:opacity-70"
-                      onClick={() => handleSave(student)}
-                      title={actionLoading === `save-${student.student_session_id}` ? 'Saving marksheet' : 'Save marksheet'}
-                      aria-label={actionLoading === `save-${student.student_session_id}` ? 'Saving marksheet' : 'Save marksheet'}
-                    >
-                      {actionLoading === `save-${student.student_session_id}` ? (
-                        <PremiumLoader compact />
-                      ) : (
-                        <i className="fas fa-download" aria-hidden="true"></i>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={Boolean(marksheetLoading)}
-                      aria-busy={isPrintingResult}
-                      className="h-12 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-3 px-5 md:px-6 rounded-xl text-sm md:text-base font-medium flex items-center justify-center gap-3 transition-all duration-200 shadow-lg hover:shadow-xl group disabled:cursor-wait disabled:opacity-70"
-                      onClick={() => handlePrintResult(new Set([student.student_session_id]), 'student')}
-                    >
-                      {isPrintingResult ? (
-                        <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      ) : (
-                        <i className="fas fa-print text-sm group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                      )}
-                      <span>{isPrintingResult ? 'Preparing…' : 'Print Result'}</span>
-                    </button>
+              {/* Details */}
+              <div className="grid grid-cols-2 rounded-2xl border border-white/[0.07] bg-white/[0.025] sm:grid-cols-[1fr_1fr_2fr] lg:col-span-2 lg:row-start-2">
+                <div className="min-w-0 px-4 py-3">
+                  <p className="text-xs text-gray-400">Roll</p>
+                  <p className="mt-1 truncate text-[15px] font-semibold leading-6 tabular-nums text-white">{student.ROLL}</p>
+                </div>
+
+                <div className="min-w-0 border-l border-white/[0.07] px-4 py-3">
+                  <p className="text-xs text-gray-400">Class</p>
+                  <p className="mt-1 truncate text-[15px] font-semibold leading-6 text-white">{student.CLASS}</p>
+                </div>
+
+                <div className="group/phone relative col-span-2 flex items-center justify-between gap-4 rounded-b-2xl border-t border-white/[0.07] px-4 py-3 transition-colors hover:bg-white/[0.03] sm:col-span-1 sm:rounded-bl-none sm:rounded-r-2xl sm:border-l sm:border-t-0">
+                  <div className="min-w-0">
+                    <p className="text-xs text-gray-400">Phone</p>
+                    {student.PHONE ? (
+                      <a
+                        href={`tel:${String(student.PHONE).replace(/[^\d+]/g, '')}`}
+                        className="mt-1 block truncate text-[15px] font-semibold leading-6 tabular-nums text-white transition-colors hover:text-indigo-300"
+                        title={`Call ${student.PHONE}`}
+                      >
+                        {student.PHONE}
+                      </a>
+                    ) : (
+                      <span className="mt-1 block text-[15px] leading-6 text-gray-500">Not provided</span>
+                    )}
                   </div>
+
+                  {student.PHONE && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => sendWhatsAppMessage(student.PHONE, '')}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 ring-1 ring-inset ring-emerald-400/20 transition hover:bg-emerald-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 active:scale-95"
+                        aria-label={`Open WhatsApp chat for ${student.PHONE}`}
+                      >
+                        <i className="fab fa-whatsapp text-lg" aria-hidden="true"></i>
+                      </button>
+
+                      <div
+                        role="tooltip"
+                        className="pointer-events-none absolute bottom-full right-2 z-30 mb-2 translate-y-1 whitespace-nowrap rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-gray-900 opacity-0 shadow-xl shadow-black/40 transition duration-150 group-hover/phone:translate-y-0 group-hover/phone:opacity-100 group-focus-within/phone:translate-y-0 group-focus-within/phone:opacity-100"
+                      >
+                        Click the WhatsApp icon to chat
+                        <span className="absolute -bottom-1 right-5 h-2 w-2 rotate-45 bg-white" aria-hidden="true"></span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Actions */}
+              {hasPermission(PERMISSIONS.GET_RESULT) && (
+                <div className="flex flex-wrap items-center gap-2 lg:col-start-2 lg:row-start-1 lg:flex-nowrap lg:justify-end">
+                  <button
+                    type="button"
+                    disabled={actionLoading === `save-${student.student_session_id}` || actionLoading === `share-${student.student_session_id}`}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-gray-200 transition hover:border-white/20 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 active:scale-95 disabled:cursor-wait disabled:opacity-60"
+                    onClick={() => handleSave(student)}
+                    title={actionLoading === `save-${student.student_session_id}` ? 'Saving marksheet' : 'Save marksheet'}
+                    aria-label={actionLoading === `save-${student.student_session_id}` ? 'Saving marksheet' : 'Save marksheet'}
+                  >
+                    {actionLoading === `save-${student.student_session_id}` ? (
+                      <PremiumLoader compact />
+                    ) : (
+                      <i className="fas fa-download" aria-hidden="true"></i>
+                    )}
+                  </button>
 
                   <button
                     type="button"
-                    className="h-12 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white py-3 px-5 md:px-6 rounded-xl text-sm md:text-base font-medium flex items-center justify-center gap-3 transition-all duration-200 shadow-lg hover:shadow-xl group"
+                    disabled={Boolean(marksheetLoading)}
+                    aria-busy={isPrintingResult}
+                    className="group flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-600 px-3 text-[13px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_8px_20px_-10px_rgba(99,102,241,0.9)] transition hover:from-indigo-400 hover:to-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 sm:px-5 sm:text-sm lg:flex-none"
+                    onClick={() => handlePrintResult(new Set([student.student_session_id]), 'student')}
+                  >
+                    {isPrintingResult ? (
+                      <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <i className="fas fa-print transition-transform group-hover:scale-110" aria-hidden="true"></i>
+                    )}
+                    <span>{isPrintingResult ? 'Preparing…' : 'Print Result'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="group flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 text-[13px] font-semibold text-amber-300 transition hover:border-amber-400/50 hover:bg-amber-400/20 hover:text-amber-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 active:scale-[0.98] sm:px-5 sm:text-sm lg:flex-none"
                     onClick={() => handlePrintCertificate(new Set([student.student_session_id]))}
                   >
-                    <i className="fas fa-certificate text-sm group-hover:scale-110 transition-transform"></i>
+                    <i className="fas fa-certificate transition-transform group-hover:scale-110" aria-hidden="true"></i>
                     <span>Print Certificate</span>
                   </button>
                 </div>

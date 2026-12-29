@@ -1,5 +1,5 @@
-import { apiPost } from '../../../api/api'
 import { toPng, toJpeg, toSvg, toBlob } from "html-to-image";
+import { buildMarksheetHtml } from './marksheetRenderer'
 
 const waitForImages = async (element) => {
   await document.fonts?.ready
@@ -116,7 +116,7 @@ const loadMarksheetElement = async (html) => {
     throw new Error('Could not find the selected student marksheet.')
   }
 
-  const styleNodes = [...parsed.querySelectorAll('head style')].map((style) => {
+  const styleNodes = [...parsed.querySelectorAll('style')].map((style) => {
     const copiedStyle = document.createElement('style')
     copiedStyle.dataset.marksheetTemporaryStyle = 'true'
     copiedStyle.textContent = style.textContent
@@ -178,21 +178,25 @@ async function htmlToImage(element, format = "jpg", options = {}) {
 
 export const getMarksheetImage = async ({
   student,
-  classId,
   designId,
+  school,
+  session,
+  teacherSign,
+  teacherName,
+  principalSign,
+  principalName,
 }) => {
-  const response = await apiPost('/api/bulk_download_results', {
-    students_data: [student],
-    class_id: classId,
-    design_id: designId,
+  const html = buildMarksheetHtml({
+    students: [student],
+    designId,
+    school,
+    session,
+    teacherSign,
+    teacherName,
+    principalSign,
+    principalName,
   })
-  const data = await response.json()
-
-  if (!response.ok) {
-    throw new Error(data.error || data.message || 'Failed to generate marksheet.')
-  }
-
-  const { element, cleanup } = await loadMarksheetElement(data.html)
+  const { element, cleanup } = await loadMarksheetElement(html)
   try {
     const dataUrl = await htmlToImage(element, 'jpg', {
       pixelRatio: 1.5,

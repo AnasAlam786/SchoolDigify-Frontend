@@ -1,5 +1,4 @@
-import boyImage from '../../../../assets/no-student-boy-image.png';
-import girlImage from '../../../../assets/no-student-girl-image.png';
+import { NoStudentBoyImage, NoStudentGirlImage } from "../../../../assets/iconsDirectory";
 import { memo } from 'react';
 import usePermission from "../../../../hooks/usePermission";
 import { CreditCard, Receipt, Award, ShieldCheck, ChevronRight, Phone } from "lucide-react";
@@ -21,7 +20,7 @@ function getStudentImage(student) {
       : `https://lh3.googleusercontent.com/d/${student.IMAGE}=s50`;
   }
 
-  return student?.GENDER?.toLowerCase() === 'female' ? girlImage : boyImage;
+  return student?.GENDER?.toLowerCase() === 'female' ? NoStudentGirlImage : NoStudentBoyImage;
 }
 
 function getStatusStyles(status) {

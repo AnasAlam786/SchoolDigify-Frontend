@@ -1,5 +1,5 @@
-import leagueSpartanFont from "../../../assets/LeagueSpartanFont.ttf";
-import { createStudentQRCode } from "../designs/studentQRCode";
+import leagueSpartanFont from "../../../assets/fonts/LeagueSpartanFont.ttf";
+import { createStudentQRCode } from "../../utils/studentQRCode";
 
 const imageBaseUrl = "https://lh3.googleusercontent.com/d/";
 

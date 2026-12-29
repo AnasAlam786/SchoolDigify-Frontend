@@ -1,7 +1,7 @@
 import htmlTemplate from "./kidsIDCard.html?raw";
 import cssText from "./kidsIDCard.css?raw";
-import signatureFontUrl from "../../../../assets/Bastliga One.ttf?url";
-import { createStudentQRCode } from "../studentQRCode";
+import signatureFontUrl from "../../../../assets/fonts/BastligaOne.ttf?url";
+import { createStudentQRCode } from "../../../utils/studentQRCode.js";
 
 class IDCard extends HTMLElement {
     static htmlTemplate = htmlTemplate;

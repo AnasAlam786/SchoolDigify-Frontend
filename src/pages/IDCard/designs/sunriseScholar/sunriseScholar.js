@@ -1,6 +1,6 @@
 import htmlTemplate from "./sunriseScholar.html?raw";
 import cssText from "./sunriseScholar.css?raw";
-import { createStudentQRCode } from "../studentQRCode";
+import { createStudentQRCode } from "../../../utils/studentQRCode.js";
 
 class SunriseScholarIDCard extends HTMLElement {
     static cssSheet = null;

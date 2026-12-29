@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import { apiPost, apiGet } from '../../api/api'
+import { AuthContext } from '../../auth/authProvider'
 import ControlPannel from './components/ControlPannel'
 import Header from './components/Header'
 import MarksheetDesignModal from './components/MarksheetDesignModal'
@@ -12,11 +13,17 @@ import { ErrorState, NoClassSelectedState, NoStudentsState, SkeletonLoader } fro
 
 import './style/ShowMarks.css'
 import usePermission from '../../hooks/usePermission'
-import { sendWhatsAppMessage } from '../utils/sendWhatsAppMessage'
+import { MARKSHEET_CONFIG } from './marksheetDesign/designDirectory'
+import {
+  buildMarksheetFrontHtml,
+  buildMarksheetHtml,
+  openPrintWindow,
+} from './utils/marksheetRenderer'
 
 function ShowMarks() {
 
   const { hasPermission, PERMISSIONS } = usePermission()
+  const { sessionData } = useContext(AuthContext)
 
   const [selectedClass, setSelectedClass] = useState('')
   const [students, setStudents] = useState([])
@@ -25,26 +32,34 @@ function ShowMarks() {
   const [selectedIds, setSelectedIds] = useState(new Set())
   const [error, setError] = useState(null)
   const [marksheetLoading, setMarksheetLoading] = useState(null)
-  const [selectedDesign, setSelectedDesign] = useState(null)
+  const [signatureDetails, setSignatureDetails] = useState({
+    teacherName: '',
+    teacherSign: '',
+    principalName: '',
+    principalSign: '',
+  })
+  const [selectedDesign, setSelectedDesign] = useState(
+    () => {
+      const defaultId = MARKSHEET_CONFIG.default
+      const defaultDesign = MARKSHEET_CONFIG.designs[defaultId]
+      return defaultDesign ? { id: defaultId, ...defaultDesign } : null
+    },
+  )
   const [isDesignModalOpen, setIsDesignModalOpen] = useState(false)
+  const [schoolData, setSchoolData] = useState(null)
 
   useEffect(() => {
-    const loadDesigns = async () => {
+    const loadSchoolData = async () => {
       try {
-        const response = await apiGet('/api/marksheet_designs')
+        const response = await apiGet('/api/school_data_api_bp')
         const data = await response.json()
-        if (response.ok && Array.isArray(data.designs) && data.designs.length > 0) {
-          setSelectedDesign((current) => current
-            || data.designs.find((design) => design.id === data.default_design_id)
-            || data.designs.find((design) => design.id === 'classical')
-            || data.designs[0])
-        }
+        if (response.ok) setSchoolData(data.school_data || null)
       } catch (error) {
         console.error(error)
       }
     }
 
-    loadDesigns()
+    loadSchoolData()
   }, [])
 
     const { 
@@ -84,6 +99,12 @@ function ShowMarks() {
       }
 
       const studentMarks = data.student_marks
+      setSignatureDetails({
+        teacherName: data.teacher_name || '',
+        teacherSign: data.teacher_sign || '',
+        principalName: data.principal_name || '',
+        principalSign: data.principal_sign || '',
+      })
       setStudents(Array.isArray(studentMarks) ? studentMarks : [])
     } catch (err) {
       console.error(err)
@@ -131,31 +152,12 @@ function ShowMarks() {
   };
 
   const handlePrintFront = async () => {
-    const printWindow = window.open('', '_blank')
-    if (!printWindow) return
-
-    printWindow.document.write('<!DOCTYPE html><title>Preparing marksheet front page</title>')
-
-    try {
-      const designQuery = selectedDesign?.id ? `?design_id=${encodeURIComponent(selectedDesign.id)}` : ''
-      const response = await apiGet(`/api/print_marksheet_front${designQuery}`)
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to prepare the marksheet front page.')
-      }
-
-      printWindow.onload = () => {
-        printWindow.focus()
-        printWindow.print()
-      }
-      printWindow.document.open()
-      printWindow.document.write(data.html)
-      printWindow.document.close()
-    } catch (error) {
-      printWindow.close()
-      console.error(error)
-    }
+    const html = buildMarksheetFrontHtml({
+      designId: selectedDesign?.id,
+      school: schoolData,
+      session: sessionData,
+    })
+    openPrintWindow(html)
   }
 
   const handlePrintResult = async (studentIds, source = 'bulk') => {
@@ -180,22 +182,17 @@ function ShowMarks() {
         selectedStudentIds.has(student.student_session_id)
       )
 
-      const response = await apiPost('/api/bulk_download_results',
-        { students_data: selectedStudents, class_id: selectedClass, design_id: selectedDesign?.id }
-      )
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to generate certificate');
-      }
-
-      const printWindow = window.open("", "_blank");
-      printWindow.document.write(data.html);
-      printWindow.document.close();
-      printWindow.onload = () => {
-        printWindow.print();
-      };
+      const html = buildMarksheetHtml({
+        students: selectedStudents,
+        designId: selectedDesign?.id,
+        school: schoolData,
+        session: sessionData,
+        teacherSign: signatureDetails.teacherSign,
+        teacherName: signatureDetails.teacherName,
+        principalName: signatureDetails.principalName,
+        principalSign: signatureDetails.principalSign
+      })
+      openPrintWindow(html)
 
     } catch (error) {
       console.error(error);
@@ -226,20 +223,6 @@ function ShowMarks() {
     printWindow.onload = () => {
       printWindow.focus()
       printWindow.print()
-    }
-  }
-
-  const handleWhatsApp = async (studentId) => {
-    try {
-      const response = await apiGet(`/api/create_watsapp_message_api?student_id=${encodeURIComponent(studentId)}`)
-      const data = await response.json()
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to get student WhatsApp number.')
-      }
-      sendWhatsAppMessage(data.phone, '')
-    } catch (error) {
-      console.error(error)
-      window.alert(error.message || 'Failed to open WhatsApp.')
     }
   }
 
@@ -298,7 +281,9 @@ function ShowMarks() {
           marksheetLoading={marksheetLoading}
           selectedDesign={selectedDesign}
           selectedClass={selectedClass}
-          handleWhatsApp={handleWhatsApp}
+          schoolData={schoolData}
+          sessionData={sessionData}
+          signatureDetails={signatureDetails}
         />
       ) : selectedClass ? (
         <NoStudentsState onRetry={() => loadMarksheets(selectedClass)} />
