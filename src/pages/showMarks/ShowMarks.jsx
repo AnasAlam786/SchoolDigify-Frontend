@@ -71,9 +71,10 @@ function ShowMarks() {
     if (!query) return students
 
     return students.filter((student) => {
-      const name = student.STUDENTS_NAME?.toString().toLowerCase() || ''
-      const father = student.FATHERS_NAME?.toString().toLowerCase() || ''
-      const roll = student.ROLL?.toString().toLowerCase() || ''
+      const details = student.student || {}
+      const name = details.name?.toString().toLowerCase() || ''
+      const father = details.FATHERS_NAME?.toString().toLowerCase() || ''
+      const roll = details.ROLL?.toString().toLowerCase() || ''
       return [name, father, roll].some((value) => value.includes(query))
     })
   }, [searchQuery, students])
@@ -118,15 +119,15 @@ function ShowMarks() {
     try {
 
       const studentPayload = students
-        .filter((student) => studentIds.has(student.student_session_id))
+        .filter((student) => studentIds.has(student.student.session_id))
         .map((student) => ({
-          student_session_id: student.student_session_id,
-          STUDENTS_NAME: student.STUDENTS_NAME,
-          FATHERS_NAME: student.FATHERS_NAME,
-          CLASS: student.CLASS,
-          IMAGE: student.IMAGE,
-          overall_rank: student.overall_rank,
-          percentage: student.marks?.['G. Total']?.percentage ?? 0,
+          student_session_id: student.student.session_id,
+          STUDENTS_NAME: student.student.STUDENTS_NAME,
+          FATHERS_NAME: student.student.FATHERS_NAME,
+          CLASS: student.student.CLASS,
+          IMAGE: student.student.IMAGE,
+          overall_rank: student.summary?.rank,
+          percentage: student.marksheet?.marks?.['G. Total']?.percentage ?? 0,
         }))
 
 
@@ -179,7 +180,7 @@ function ShowMarks() {
       })
 
       const selectedStudents = students.filter((student) =>
-        selectedStudentIds.has(student.student_session_id)
+        selectedStudentIds.has(student.student.session_id)
       )
 
       const html = buildMarksheetHtml({
@@ -203,7 +204,7 @@ function ShowMarks() {
 
   const handlePrintGazette = (studentIds) => {
     const selectedStudents = students.filter((student) =>
-      studentIds.has(student.student_session_id)
+      studentIds.has(student.student.session_id)
     )
 
     if (selectedStudents.length === 0) return

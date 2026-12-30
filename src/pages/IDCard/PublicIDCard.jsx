@@ -11,7 +11,9 @@ import useTheme from "../../components/useTheme.js";
 const imageBaseUrl = "https://lh3.googleusercontent.com/d/";
 
 function MarksheetModal({ marksheet, onClose }) {
-  if (!marksheet) {
+  const record = Array.isArray(marksheet) ? marksheet[0] : marksheet;
+
+  if (!record) {
     return (
       <Modal onClose={onClose} title="Marksheet">
         <p className="py-12 text-center text-slate-300">No marksheet is available for this session.</p>
@@ -19,7 +21,15 @@ function MarksheetModal({ marksheet, onClose }) {
     );
   }
 
-  const { exams = [], subjects = [], exam_totals: examTotals = {}, summary = {} } = marksheet;
+  const summary = record.summary || {};
+  const formattedMarksheet = record.marksheet || {};
+  const marks = formattedMarksheet.marks || {};
+  const examNames = Array.isArray(formattedMarksheet.exam_order)
+    ? formattedMarksheet.exam_order.filter((examName) => examName in marks)
+    : Object.keys(marks);
+  const subjectNames = Array.isArray(formattedMarksheet.subject_order)
+    ? formattedMarksheet.subject_order
+    : [];
 
   return (
     <Modal onClose={onClose} title="Marksheet">
@@ -32,24 +42,27 @@ function MarksheetModal({ marksheet, onClose }) {
           <thead className="bg-slate-800 text-xs uppercase text-slate-300">
             <tr>
               <th className="px-4 py-3">Exam</th>
-              {subjects.map((subject) => <th key={subject.id} className="px-4 py-3">{subject.name}</th>)}
+              {subjectNames.map((subject) => <th key={subject} className="px-4 py-3">{subject}</th>)}
               <th className="px-4 py-3">Total</th>
               <th className="px-4 py-3">Percentage</th>
             </tr>
           </thead>
           <tbody>
-            {exams.map((exam) => {
-              const totals = examTotals[String(exam.id)] || {};
+            {examNames.map((examName) => {
+              const exam = marks[examName] || {};
               return (
-                <tr key={exam.id} className="border-t border-slate-700">
-                  <th className="px-4 py-3 font-semibold">{exam.name}</th>
-                  {subjects.map((subject) => (
-                    <td key={subject.id} className="px-4 py-3">
-                      {subject.marks?.[String(exam.id)] ?? "—"}
+                <tr key={examName} className="border-t border-slate-700">
+                  <th className="px-4 py-3 font-semibold">{examName}</th>
+                  {subjectNames.map((subject) => (
+                    <td key={subject} className="px-4 py-3">
+                      {exam.subject_marks_dict?.[subject] ?? "—"}
                     </td>
                   ))}
-                  <td className="px-4 py-3">{totals.total ?? 0} / {totals.max_total ?? 0}</td>
-                  <td className="px-4 py-3">{totals.percentage ?? 0}%</td>
+                  <td className="px-4 py-3">{exam.exam_total ?? "—"}</td>
+                  <td className="px-4 py-3">
+                    {exam.percentage ?? "—"}
+                    {exam.percentage == null ? "" : "%"}
+                  </td>
                 </tr>
               );
             })}

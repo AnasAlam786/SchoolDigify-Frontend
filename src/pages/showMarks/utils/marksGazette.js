@@ -14,21 +14,21 @@ const escapeHtml = (value) => String(value ?? '')
   .replaceAll("'", '&#39;')
 
 const getSubjectNames = (student, examNames) => {
-  const marks = student?.marks || {}
+  const marks = student?.marksheet?.marks || {}
   const firstExam = examNames[0] ? marks[examNames[0]] : null
   const subjectMarks = firstExam?.subject_marks_dict || {}
 
-  if (Array.isArray(student?.subject_order)) {
-    return student.subject_order.filter((subject) => subject in subjectMarks)
+  if (Array.isArray(student?.marksheet?.subject_order)) {
+    return student.marksheet.subject_order.filter((subject) => subject in subjectMarks)
   }
 
   return Object.keys(subjectMarks)
 }
 
 const getExamNames = (student) => {
-  const marks = student?.marks || {}
-  if (Array.isArray(student?.exam_order)) {
-    return student.exam_order.filter((examName) => examName in marks)
+  const marks = student?.marksheet?.marks || {}
+  if (Array.isArray(student?.marksheet?.exam_order)) {
+    return student.marksheet.exam_order.filter((examName) => examName in marks)
   }
 
   return Object.keys(marks)
@@ -56,7 +56,8 @@ export const getMarksGazetteLayoutIssue = (students) => {
 }
 
 const renderStudentBlock = (student) => {
-  const marks = student?.marks || {}
+  const details = student?.student || {}
+  const marks = student?.marksheet?.marks || {}
   const examNames = getExamNames(student)
   const subjects = getSubjectNames(student, examNames)
   const rowCount = Math.max(subjects.length, 1)
@@ -102,10 +103,10 @@ const renderStudentBlock = (student) => {
 
   return `<article class="gazette-block">
     <header class="student-header">
-      <strong class="student-name" title="${escapeHtml(student.STUDENTS_NAME || '—')}">${escapeHtml(student.STUDENTS_NAME || '—')}</strong>
-      <span class="student-detail" title="Father: ${escapeHtml(student.FATHERS_NAME || '—')}">Father: ${escapeHtml(student.FATHERS_NAME || '—')}</span>
-      <span class="student-detail" title="Class: ${escapeHtml(student.CLASS || '—')}">Class: ${escapeHtml(student.CLASS || '—')}</span>
-      <span class="student-detail" title="Roll: ${escapeHtml(student.ROLL ?? '—')}">Roll: ${escapeHtml(student.ROLL ?? '—')}</span>
+      <strong class="student-name" title="${escapeHtml(details.STUDENTS_NAME || '—')}">${escapeHtml(details.STUDENTS_NAME || '—')}</strong>
+      <span class="student-detail" title="Father: ${escapeHtml(details.FATHERS_NAME || '—')}">Father: ${escapeHtml(details.FATHERS_NAME || '—')}</span>
+      <span class="student-detail" title="Class: ${escapeHtml(details.CLASS || '—')}">Class: ${escapeHtml(details.CLASS || '—')}</span>
+      <span class="student-detail" title="Roll: ${escapeHtml(details.ROLL ?? '—')}">Roll: ${escapeHtml(details.ROLL ?? '—')}</span>
     </header>
     <div class="gazette-table" style="--gazette-columns: ${columns}; --subject-rows: ${rowCount}">
       <div class="cell subject-heading">Subject</div>${examHeaderCells}

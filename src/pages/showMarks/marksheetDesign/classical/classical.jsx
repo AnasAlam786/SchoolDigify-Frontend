@@ -14,6 +14,7 @@ import {
   PassedStamp,
 } from '../../../../assets/iconsDirectory';
 import BastligaOne from '../../../../assets/fonts/BastligaOne.ttf'
+import { createStudentQRCode } from '../../../utils/studentQRCode'
 
 const styles = `
 *, *::before, *::after {
@@ -173,15 +174,18 @@ body { margin: 0; padding: 0; color: #222; font-family: "Segoe UI", Tahoma, Gene
   border-top: 0.35mm solid var(--gold);
   border-bottom: 0.35mm solid var(--gold);
   background: linear-gradient(90deg, #fff, var(--cream) 20%, var(--cream) 80%, #fff);
+  overflow: hidden;
 }
 
+.awards > div { min-width: 0; padding: 0 1mm; }
 .awards > div + div { border-left: 0.35mm dashed var(--gold); }
-.award-value { display: flex; align-items: center; justify-content: center; height: 19mm; color: var(--green); font-size: 28px; font-weight: 800; }
-.award-value img { width: 70px; max-height: 19mm; object-fit: contain; }
-.award-value.rank-text { color: #0083b0; font-size: 36px; }
+.award-value { display: flex; align-items: center; justify-content: center; height: 17mm; color: var(--green); font-size: 22px; font-weight: 800; white-space: nowrap; }
+.award-value img { width: 60px; max-height: 17mm; object-fit: contain; }
+.award-value.rank-text { color: #0083b0; font-size: 30px; }
 .award-value sup { font-size: 0.5em; }
 .award-value .days { color: #111; }
-.award-label { color: var(--navy); font-size: 12px; letter-spacing: 1.5px; }
+.award-label { color: var(--navy); font-size: 11px; letter-spacing: 1.2px; }
+.score-seal { width: 22mm; height: 22mm; display: block; margin: auto; }
 
 /* Signatures */
 .bottom { display: flex; gap: 6mm; padding: 0 2mm; }
@@ -243,11 +247,53 @@ function MarkCell({ name, mark }) {
   return <td className="light-border">{hasValue(mark) ? mark : "-"}</td>;
 }
 
+function ScoreSeal({ percentage, total, max }) {
+  const value = parseFloat(percentage);
+  const valid = value > 0;
+  const ring = 2 * Math.PI * 38;
+
+  return (
+    <svg className="score-seal" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="47" fill="#fdf6e3" stroke="#1f2a5c" strokeWidth="1.6" />
+      <circle cx="50" cy="50" r="43.5" fill="none" stroke="#c49a3a" strokeWidth="0.9" />
+      <circle cx="50" cy="50" r="38" fill="none" stroke="#e4e7f1" strokeWidth="5.5" />
+      {valid && (
+        <circle
+          cx="50"
+          cy="50"
+          r="38"
+          fill="none"
+          stroke="#1f2a5c"
+          strokeWidth="5.5"
+          strokeLinecap="round"
+          strokeDasharray={`${(Math.min(value, 100) / 100) * ring} ${ring}`}
+          transform="rotate(-90 50 50)"
+        />
+      )}
+      <g textAnchor="middle" fill="#1f2a5c" fontFamily='"Segoe UI", Tahoma, Geneva, Verdana, sans-serif'>
+        <text x="50" y="34" fontSize="8.5" fontWeight="700" letterSpacing="0.8" fill="#c49a3a">OVERALL</text>
+        <text x="50" y="56.5" fontSize="18.5" fontWeight="800">{valid ? `${percentage}%` : "-"}</text>
+        {hasValue(total) && (
+          <text x="50" y="70" fontSize="8.8" fontWeight="600" fill="#4b4f63">
+            {total} / {max}
+          </text>
+        )}
+      </g>
+    </svg>
+  );
+}
+
 function StudentResult({ data, shared }) {
-  const { student, exam_columns, subjects, summary } = data;
+  const { student, summary } = data;
+  const marksheet = data.marksheet || {};
+  const exam_columns = Array.isArray(marksheet.exam_columns) ? marksheet.exam_columns : [];
+  const subjects = Array.isArray(marksheet.subject_order)
+    ? marksheet.subject_order.map((name) => ({ name }))
+    : [];
   const { logo, school_heading_image, sesion_year } = shared;
   const rank = Number(summary.rank);
   const showRank = rank <= 10;
+  const grand = exam_columns.find((exam) => isGrand(exam.name));
 
   const details = [
     [["Class:", student.CLASS], ["Roll no:", student.ROLL]],
@@ -277,7 +323,12 @@ function StudentResult({ data, shared }) {
               PROGRESS REPORT <span>{sesion_year}</span>
             </div>
           </div>
-          <img className="logo-img" src={logo} />
+          <div
+            className="qr-code"
+            dangerouslySetInnerHTML={{
+              __html: createStudentQRCode(student.encrypted_student_id, "28mm", "28mm"),
+            }}
+          />
         </div>
 
         <div className="detail-block">
@@ -364,7 +415,7 @@ function StudentResult({ data, shared }) {
           </table>
         </div>
 
-        <div className="awards" style={{ gridTemplateColumns: `repeat(${showRank ? 4 : 3}, 1fr)` }}>
+        <div className="awards" style={{ gridTemplateColumns: `repeat(${showRank ? 5 : 4}, 1fr)` }}>
           {showRank && (
             <div>
               {rank <= 3 ? (
@@ -389,6 +440,9 @@ function StudentResult({ data, shared }) {
           <div>
             <div className="award-value">Very Good</div>
             <div className="award-label">REMARK</div>
+          </div>
+          <div>
+            <ScoreSeal percentage={grand?.percentage} total={grand?.exam_total} max={summary.grand_max_total} />
           </div>
           <div>
             <div className="award-value">

@@ -15,10 +15,11 @@ const PremiumLoader = ({ compact = false }) => (
 )
 
 const getOrderedExamNames = (student) => {
-  const marks = student?.marks || {}
+  const marksheet = student?.marksheet || {}
+  const marks = marksheet.marks || {}
 
-  if (Array.isArray(student?.exam_order) && student.exam_order.length > 0) {
-    return student.exam_order.filter((examName) => examName in marks)
+  if (Array.isArray(marksheet.exam_order) && marksheet.exam_order.length > 0) {
+    return marksheet.exam_order.filter((examName) => examName in marks)
   }
 
   return Object.keys(marks).sort((a, b) => {
@@ -29,13 +30,14 @@ const getOrderedExamNames = (student) => {
 }
 
 const getOrderedSubjects = (student, examNames) => {
-  const marks = student?.marks || {}
+  const marksheet = student?.marksheet || {}
+  const marks = marksheet.marks || {}
   const firstExamName = examNames[0]
   const firstExam = firstExamName ? marks[firstExamName] : null
   const subjectMarks = firstExam?.subject_marks_dict || {}
 
-  if (Array.isArray(student?.subject_order) && student.subject_order.length > 0) {
-    return student.subject_order.filter((subject) => subject in subjectMarks)
+  if (Array.isArray(marksheet.subject_order) && marksheet.subject_order.length > 0) {
+    return marksheet.subject_order.filter((subject) => subject in subjectMarks)
   }
 
   return Object.keys(subjectMarks)
@@ -75,7 +77,7 @@ function MarksTable(
   const jpgCache = useRef(new Map())
 
   const safeFileName = (student) => {
-    const name = String(student.STUDENTS_NAME || 'student')
+    const name = String(student.student?.STUDENTS_NAME || 'student')
       .trim().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')
     return `${name || 'student'}-marksheet.jpg`
   }
@@ -95,7 +97,7 @@ function MarksTable(
     const cacheKey = [
       selectedClass,
       selectedDesign?.id || 'default',
-      student.student_session_id,
+      student.student?.session_id,
       signatureDetails.teacherSign,
       signatureDetails.teacherName,
       signatureDetails.principalSign,
@@ -118,7 +120,7 @@ function MarksTable(
   }
 
   const handleSave = async (student) => {
-    const key = `save-${student.student_session_id}`
+    const key = `save-${student.student?.session_id}`
     setActionLoading(key)
     try {
       downloadBlob(await createMarksheetBlob(student), safeFileName(student))
@@ -198,16 +200,19 @@ function MarksTable(
   return (
     <div className="space-y-6">
       {students.map((student) => {
-        const marks = student.marks || {}
+        const details = student.student || {}
+        const marksheet = student.marksheet || {}
+        const marks = marksheet.marks || {}
         const examNames = getOrderedExamNames(student)
         const subjects = getOrderedSubjects(student, examNames)
-        const isSelected = selectedIds.has(student.student_session_id)
+        const studentSessionId = details.session_id
+        const isSelected = selectedIds.has(studentSessionId)
         const isPrintingResult = marksheetLoading?.source === 'student'
-          && marksheetLoading.studentId === student.student_session_id
+          && marksheetLoading.studentId === studentSessionId
 
         return (
           <div
-            key={student.student_session_id}
+            key={studentSessionId}
             className="marks-card bg-[#1A1A1A] backdrop-blur-sm mt-6 border border-gray-800 shadow-xl 
                 hover:shadow-2xl transition-all duration-300 rounded-2xl overflow-hidden">
 
@@ -223,10 +228,10 @@ function MarksTable(
                     <input
                       type="checkbox"
                       className="student-checkbox peer absolute -left-2 -top-2 z-10 m-0 h-10 w-10 cursor-pointer opacity-0"
-                      value={student.student_id}
-                      id={`student-${student.student_session_id}`}
+                      value={details.id}
+                      id={`student-${studentSessionId}`}
                       checked={isSelected}
-                      onChange={() => onToggleSelection(student.student_session_id)}
+                      onChange={() => onToggleSelection(studentSessionId)}
                     />
                     <div
                       className={`checkbox-ui flex h-6 w-6 items-center justify-center rounded-lg border-2 transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-400/70 ${
@@ -250,16 +255,16 @@ function MarksTable(
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     <h3 className="min-w-0 break-words text-xl font-semibold leading-7 tracking-tight text-white">
-                      {student.STUDENTS_NAME}
+                      {details.STUDENTS_NAME}
                     </h3>
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-0.5 text-xs text-amber-200/80">
                       Rank
-                      <span className="font-bold tabular-nums text-amber-300">#{student.overall_rank}</span>
+                      <span className="font-bold tabular-nums text-amber-300">#{student.summary?.rank}</span>
                     </span>
                   </div>
                   <p className="mt-1 flex items-center gap-2 text-sm text-gray-400">
                     <i className="fas fa-user-friends text-xs" aria-hidden="true"></i>
-                    <span className="min-w-0 break-words">Father: {student.FATHERS_NAME}</span>
+                    <span className="min-w-0 break-words">Father: {details.FATHERS_NAME}</span>
                   </p>
                 </div>
               </div>
@@ -268,37 +273,37 @@ function MarksTable(
               <div className="grid grid-cols-2 rounded-2xl border border-white/[0.07] bg-white/[0.025] sm:grid-cols-[1fr_1fr_2fr] lg:col-span-2 lg:row-start-2">
                 <div className="min-w-0 px-4 py-3">
                   <p className="text-xs text-gray-400">Roll</p>
-                  <p className="mt-1 truncate text-[15px] font-semibold leading-6 tabular-nums text-white">{student.ROLL}</p>
+                  <p className="mt-1 truncate text-[15px] font-semibold leading-6 tabular-nums text-white">{details.ROLL}</p>
                 </div>
 
                 <div className="min-w-0 border-l border-white/[0.07] px-4 py-3">
                   <p className="text-xs text-gray-400">Class</p>
-                  <p className="mt-1 truncate text-[15px] font-semibold leading-6 text-white">{student.CLASS}</p>
+                  <p className="mt-1 truncate text-[15px] font-semibold leading-6 text-white">{details.CLASS}</p>
                 </div>
 
                 <div className="group/phone relative col-span-2 flex items-center justify-between gap-4 rounded-b-2xl border-t border-white/[0.07] px-4 py-3 transition-colors hover:bg-white/[0.03] sm:col-span-1 sm:rounded-bl-none sm:rounded-r-2xl sm:border-l sm:border-t-0">
                   <div className="min-w-0">
                     <p className="text-xs text-gray-400">Phone</p>
-                    {student.PHONE ? (
+                    {details.PHONE ? (
                       <a
-                        href={`tel:${String(student.PHONE).replace(/[^\d+]/g, '')}`}
+                        href={`tel:${String(details.PHONE).replace(/[^\d+]/g, '')}`}
                         className="mt-1 block truncate text-[15px] font-semibold leading-6 tabular-nums text-white transition-colors hover:text-indigo-300"
-                        title={`Call ${student.PHONE}`}
+                        title={`Call ${details.PHONE}`}
                       >
-                        {student.PHONE}
+                        {details.PHONE}
                       </a>
                     ) : (
                       <span className="mt-1 block text-[15px] leading-6 text-gray-500">Not provided</span>
                     )}
                   </div>
 
-                  {student.PHONE && (
+                  {details.PHONE && (
                     <>
                       <button
                         type="button"
-                        onClick={() => sendWhatsAppMessage(student.PHONE, '')}
+                        onClick={() => sendWhatsAppMessage(details.PHONE, '')}
                         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 ring-1 ring-inset ring-emerald-400/20 transition hover:bg-emerald-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 active:scale-95"
-                        aria-label={`Open WhatsApp chat for ${student.PHONE}`}
+                        aria-label={`Open WhatsApp chat for ${details.PHONE}`}
                       >
                         <i className="fab fa-whatsapp text-lg" aria-hidden="true"></i>
                       </button>
@@ -320,13 +325,13 @@ function MarksTable(
                 <div className="flex flex-wrap items-center gap-2 lg:col-start-2 lg:row-start-1 lg:flex-nowrap lg:justify-end">
                   <button
                     type="button"
-                    disabled={actionLoading === `save-${student.student_session_id}` || actionLoading === `share-${student.student_session_id}`}
+                    disabled={actionLoading === `save-${studentSessionId}` || actionLoading === `share-${studentSessionId}`}
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-gray-200 transition hover:border-white/20 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 active:scale-95 disabled:cursor-wait disabled:opacity-60"
                     onClick={() => handleSave(student)}
-                    title={actionLoading === `save-${student.student_session_id}` ? 'Saving marksheet' : 'Save marksheet'}
-                    aria-label={actionLoading === `save-${student.student_session_id}` ? 'Saving marksheet' : 'Save marksheet'}
+                    title={actionLoading === `save-${studentSessionId}` ? 'Saving marksheet' : 'Save marksheet'}
+                    aria-label={actionLoading === `save-${studentSessionId}` ? 'Saving marksheet' : 'Save marksheet'}
                   >
-                    {actionLoading === `save-${student.student_session_id}` ? (
+                    {actionLoading === `save-${studentSessionId}` ? (
                       <PremiumLoader compact />
                     ) : (
                       <i className="fas fa-download" aria-hidden="true"></i>
@@ -338,7 +343,7 @@ function MarksTable(
                     disabled={Boolean(marksheetLoading)}
                     aria-busy={isPrintingResult}
                     className="group flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-600 px-3 text-[13px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_8px_20px_-10px_rgba(99,102,241,0.9)] transition hover:from-indigo-400 hover:to-indigo-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 sm:px-5 sm:text-sm lg:flex-none"
-                    onClick={() => handlePrintResult(new Set([student.student_session_id]), 'student')}
+                    onClick={() => handlePrintResult(new Set([studentSessionId]), 'student')}
                   >
                     {isPrintingResult ? (
                       <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -351,7 +356,7 @@ function MarksTable(
                   <button
                     type="button"
                     className="group flex h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 text-[13px] font-semibold text-amber-300 transition hover:border-amber-400/50 hover:bg-amber-400/20 hover:text-amber-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 active:scale-[0.98] sm:px-5 sm:text-sm lg:flex-none"
-                    onClick={() => handlePrintCertificate(new Set([student.student_session_id]))}
+                    onClick={() => handlePrintCertificate(new Set([studentSessionId]))}
                   >
                     <i className="fas fa-certificate transition-transform group-hover:scale-110" aria-hidden="true"></i>
                     <span>Print Certificate</span>
