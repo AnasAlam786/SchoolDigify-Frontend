@@ -152,14 +152,14 @@ export default function PublicMarksheet() {
               </p>
               {school.udise && <p className="mt-1 text-xs text-slate-400">UDISE: {school.udise}</p>}
             </div>
-            <button
+            {/* <button
               type="button"
               onClick={handleDownload}
               disabled={!marksheetRecord || downloading}
               className="inline-flex min-h-11 items-center justify-center rounded-xl bg-sky-600 px-5 py-3 font-semibold text-white shadow-lg shadow-sky-600/20 transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {downloading ? "Preparing download…" : "Download marksheet"}
-            </button>
+            </button> */}
           </div>
         </header>
 

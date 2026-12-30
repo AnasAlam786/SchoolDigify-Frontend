@@ -21,8 +21,7 @@ export const buildMarksheetHtml = ({
   const Component = getMarksheetDesign(designId).marksheet
   const sessionId = Number(session?.session_id)
   const sessionYear = Number.isFinite(sessionId)
-    ? `${sessionId}-${String(sessionId + 1).slice(-2)}`
-    : 'N/A'
+    ? `${sessionId}-${String(sessionId + 1).slice(-2)}` : 'N/A'
 
   const markup = renderToStaticMarkup(
     <Component
