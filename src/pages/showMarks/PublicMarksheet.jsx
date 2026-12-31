@@ -87,6 +87,7 @@ export default function PublicMarksheet() {
   const [sharing, setSharing] = useState(false);
   const [preparedShare, setPreparedShare] = useState(null);
   const [isDesignModalOpen, setIsDesignModalOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
   const [selectedDesign, setSelectedDesign] = useState(() => {
     const defaultId = MARKSHEET_CONFIG.default;
     const defaultDesign = MARKSHEET_CONFIG.designs[defaultId];
@@ -125,23 +126,36 @@ export default function PublicMarksheet() {
   const marksheetRecord = useMemo(() => {
     const record = data?.marksheet?.[0];
     if (!record) return null;
+    const qrValue = `https://schooldigify.com/marksheet/${encodeURIComponent(token || "")}`;
+    const recordWithQr = {
+      ...record,
+      student: {
+        ...(record.student || {}),
+        encrypted_student_id: qrValue,
+      },
+    };
     const formatted = record.marksheet || {};
     const marks = formatted.marks || {};
     const subjects = Array.isArray(formatted.subject_order) ? formatted.subject_order : [];
     const exams = Array.isArray(formatted.exam_order)
       ? formatted.exam_order.filter((exam) => exam in marks)
       : Object.keys(marks);
-    return { record, formatted, marks, subjects, exams };
-  }, [data]);
+    return { record: recordWithQr, formatted, marks, subjects, exams };
+  }, [data, token]);
 
-  async function handleDownload() {
+  function openDesignModal(action) {
+    setPendingAction(action);
+    setIsDesignModalOpen(true);
+  }
+
+  async function handleDownload(design = selectedDesign) {
     if (!marksheetRecord || downloading) return;
     setDownloading(true);
     setError("");
     try {
       const blob = await getMarksheetImage({
         student: marksheetRecord.record,
-        designId: "classical",
+        designId: design?.id,
         school: data.school,
         session: data.session,
         teacherSign: data.teacher.sign,
@@ -158,14 +172,14 @@ export default function PublicMarksheet() {
     }
   }
 
-  async function handleShare() {
+  async function handleShare(design = selectedDesign) {
     if (!marksheetRecord || sharing) return;
     setSharing(true);
     setError("");
     try {
       const blob = await getMarksheetImage({
         student: marksheetRecord.record,
-        designId: "classical",
+        designId: design?.id,
         school: data.school,
         session: data.session,
         teacherSign: data.teacher.sign,
@@ -278,13 +292,13 @@ export default function PublicMarksheet() {
 
   const actions = (
     <>
-      <button type="button" onClick={handleDownload} disabled={!marksheetRecord || downloading} className="min-h-11 rounded-full bg-amber-400 px-6 py-3 font-bold text-indigo-950 transition hover:-translate-y-0.5 hover:bg-amber-300 disabled:opacity-50">
+      <button type="button" onClick={() => openDesignModal("download")} disabled={!marksheetRecord || downloading} className="min-h-11 rounded-full bg-amber-400 px-6 py-3 font-bold text-indigo-950 transition hover:-translate-y-0.5 hover:bg-amber-300 disabled:opacity-50">
         {downloading ? "Preparing download…" : "Download marksheet"}
       </button>
-      <button type="button" onClick={handleShare} disabled={!marksheetRecord || sharing} className="min-h-11 rounded-full border border-white/40 px-6 py-3 font-bold text-white transition hover:bg-white/10 disabled:opacity-50">
+      <button type="button" onClick={() => openDesignModal("share")} disabled={!marksheetRecord || sharing} className="min-h-11 rounded-full border border-white/40 px-6 py-3 font-bold text-white transition hover:bg-white/10 disabled:opacity-50">
         {sharing ? "Preparing image…" : "Share marksheet"}
       </button>
-      <button type="button" onClick={() => setIsDesignModalOpen(true)} disabled={!marksheetRecord} className="min-h-11 rounded-full border border-white/40 px-6 py-3 font-bold text-white transition hover:bg-white/10 disabled:opacity-50">
+      <button type="button" onClick={() => openDesignModal("print")} disabled={!marksheetRecord} className="min-h-11 rounded-full border border-white/40 px-6 py-3 font-bold text-white transition hover:bg-white/10 disabled:opacity-50">
         Print marksheet
       </button>
       <button type="button" onClick={handleCopy} className="min-h-11 rounded-full px-4 py-3 font-semibold text-indigo-100 hover:bg-white/10">
@@ -449,7 +463,10 @@ export default function PublicMarksheet() {
         onSelect={(design) => {
           setSelectedDesign(design);
           setIsDesignModalOpen(false);
-          handlePrint(design);
+          if (pendingAction === "download") handleDownload(design);
+          if (pendingAction === "share") handleShare(design);
+          if (pendingAction === "print") handlePrint(design);
+          setPendingAction(null);
         }}
       />
 

@@ -1,6 +1,134 @@
 import { Check, Palette, X } from 'lucide-react'
-import { useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { AuthContext } from '../../../auth/authProvider'
 import { MARKSHEET_CONFIG } from '../marksheetDesign/designDirectory'
+
+const DEMO_MARKSHEET_DATA = {
+  students: [
+    {
+      student: {
+        STUDENTS_NAME: 'Aarav Sharma',
+        ROLL: '12',
+        CLASS: 'VII - A',
+        PEN: '226541872',
+        GENDER: 'Male',
+        DOB: '14 Aug 2013',
+        FATHERS_NAME: 'Rajesh Sharma',
+        MOTHERS_NAME: 'Priya Sharma',
+        PHONE: '+91 98765 43210',
+        ADDRESS: '12 Learning Road, New Delhi',
+        Attendance: '176',
+        working_days: '200',
+        encrypted_student_id: 'demo-student',
+      },
+      summary: {
+        rank: '2',
+        grand_max_total: '600',
+      },
+      marksheet: {
+        exam_columns: [
+          {
+            name: 'Unit Test',
+            weightage: '100',
+            subject_marks: { English: '78', Hindi: '82', Mathematics: '88', Science: '84', 'Social Studies': '76' },
+            exam_total: '408',
+            percentage: '81.6',
+          },
+          {
+            name: 'Half Yearly',
+            weightage: '100',
+            subject_marks: { English: '82', Hindi: '86', Mathematics: '92', Science: '88', 'Social Studies': '80' },
+            exam_total: '428',
+            percentage: '85.6',
+          },
+          {
+            name: 'Grand Total',
+            weightage: '600',
+            subject_marks: { English: '160', Hindi: '168', Mathematics: '180', Science: '172', 'Social Studies': '156' },
+            exam_total: '836',
+            percentage: '83.6',
+          },
+        ],
+        subject_order: ['English', 'Hindi', 'Mathematics', 'Science', 'Social Studies'],
+      },
+    },
+  ],
+  static_url: '/static',
+  sesion_year: '2026-2027',
+  logo: '',
+  school_heading_image: '',
+  teacher_name: 'Meera Singh',
+  principal_name: 'Anita Verma',
+}
+
+function MarksheetDesignPreview({ design }) {
+  const { sessionData } = useContext(AuthContext)
+  const srcDoc = useMemo(() => {
+    const DesignMarksheet = design.marksheet
+    const markup = renderToStaticMarkup(
+      <DesignMarksheet
+        {...DEMO_MARKSHEET_DATA}
+        logo={sessionData?.logo || ''}
+        school_heading_image={sessionData?.school_heading_image || ''}
+      />,
+    )
+
+    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>${markup}</body></html>`
+  }, [design, sessionData])
+
+  const landscape = design.id === 'landscape'
+
+  return (
+    <div className={`marksheet-design-preview ${landscape ? 'marksheet-design-preview-landscape' : 'marksheet-design-preview-portrait'}`}>
+      <style>{`
+        .marksheet-design-preview {
+          display: flex;
+          width: 100%;
+          height: 101mm;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          background: #fff;
+        }
+        .marksheet-design-preview iframe {
+          flex: none;
+          border: 0;
+          pointer-events: none;
+          transform-origin: center center;
+        }
+        .marksheet-design-preview-portrait iframe {
+          width: 210mm;
+          height: 297mm;
+          transform: scale(.34);
+        }
+        .marksheet-design-preview-landscape iframe {
+          width: 297mm;
+          height: 210mm;
+          transform: scale(.24);
+        }
+        @media (max-width: 640px) {
+          .marksheet-design-preview {
+            height: 92mm;
+          }
+          .marksheet-design-preview-portrait iframe {
+            transform: scale(.31);
+          }
+          .marksheet-design-preview-landscape iframe {
+            transform: scale(.22);
+          }
+        }
+      `}</style>
+      <iframe
+        title={`${design.name} marksheet preview`}
+        srcDoc={srcDoc}
+        scrolling="no"
+        tabIndex={-1}
+        aria-hidden="true"
+      />
+    </div>
+  )
+}
 
 function MarksheetDesignModal({ open, selectedDesignId, onClose, onSelect }) {
   const [designs] = useState(
@@ -30,7 +158,7 @@ function MarksheetDesignModal({ open, selectedDesignId, onClose, onSelect }) {
             </div>
             <div className="min-w-0">
               <h2 id="marksheet-design-title" className="truncate text-base font-semibold text-white sm:text-xl">Choose marksheet design</h2>
-              <p className="hidden text-sm text-slate-400 sm:block sm:mt-1">Select the complete front and back design to use for printing.</p>
+              <p className="hidden text-sm text-slate-400 sm:block sm:mt-1">Select the complete front and back design to use for this marksheet.</p>
             </div>
           </div>
           <button type="button" onClick={onClose} className="shrink-0 rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white" aria-label="Close">
@@ -52,14 +180,8 @@ function MarksheetDesignModal({ open, selectedDesignId, onClose, onSelect }) {
                     onClick={() => setPendingDesignId(design.id)}
                     className={`group rounded-xl border p-3 text-left transition ${selected ? 'border-amber-300 bg-amber-200/[0.08] ring-2 ring-amber-300/20' : 'border-white/10 bg-white/[0.03] hover:border-amber-200/50 hover:bg-white/[0.05]'}`}
                   >
-                    <div className="relative mb-3 aspect-[1.25] overflow-hidden rounded-lg border border-white/10 bg-slate-100 p-3">
-                      <div className="h-3 w-3/4 rounded-sm bg-[#9b1d31]" />
-                      <div className="mt-2 h-2 w-1/2 rounded-sm bg-slate-300" />
-                      <div className="mt-3 grid grid-cols-4 gap-1">
-                        {[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
-                          <div key={item} className="h-5 rounded-sm border border-slate-300 bg-white" />
-                        ))}
-                      </div>
+                    <div className="relative mb-3 overflow-hidden rounded-lg border border-white/10 bg-slate-100">
+                      <MarksheetDesignPreview design={design} />
                       {selected && (
                         <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#9b1d31] text-white shadow">
                           <Check className="h-4 w-4" />
