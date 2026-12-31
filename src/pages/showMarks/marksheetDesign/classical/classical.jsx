@@ -292,7 +292,7 @@ function StudentResult({ data, shared }) {
     : [];
   const { logo, school_heading_image, sesion_year } = shared;
   const rank = Number(summary.rank);
-  const showRank = rank <= 10;
+  const showRank = rank > 0;
   const grand = exam_columns.find((exam) => isGrand(exam.name));
 
   const details = [

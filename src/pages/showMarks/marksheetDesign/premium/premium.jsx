@@ -192,17 +192,21 @@ body {
 .sr-table th,
 .sr-table td { padding: 1.3mm 1.2mm; border: 0.25mm solid var(--line); }
 
+/* Table header: light tint with bold, dark text */
 .sr-table thead th {
-  background: var(--navy);
-  border-color: #56659a;
-  color: #fff;
-  font-size: 10.5pt;
+  background: #e4e9f8;
+  border-color: #8f9bc4;
+  border-bottom: 0.7mm solid var(--navy);
+  color: #101c4e;
+  font-size: 11pt;
+  font-weight: 800;
   line-height: 1.2;
 }
 
-.sr-table thead th.term-total-header { background: #2d4288; }
-.sr-table thead th.grand-total-header { background: #f0cf7a; color: var(--navy); font-size: 11.5pt; }
-.exam-base-text { margin-top: 0.5mm; font-size: 8pt; font-weight: 400; }
+.sr-table thead th.term-total-header { background: #cbd4f0; }
+.sr-table thead th.grand-total-header { background: #fbdf94; font-size: 11.5pt; }
+.exam-base-text { margin-top: 0.5mm; font-size: 8.5pt; font-weight: 700; color: #26346b; }
+
 
 .sr-table tbody th {
   text-align: left;
@@ -232,7 +236,7 @@ body {
 .sr-dense .sr-table thead th,
 .sr-dense .sr-table tbody th { font-size: 9pt; }
 .sr-dense .grand-total-cell { font-size: 11pt; }
-.sr-dense .exam-base-text { font-size: 7pt; }
+.sr-dense .exam-base-text { font-size: 7.5pt; }
 
 /* Achievements */
 .sr-awards {
@@ -431,7 +435,7 @@ function StudentResult({ data, shared }) {
   const { logo, school_heading_image, sesion_year } = shared;
   const dense = subjects.length > 10 || exam_columns.length > 8;
   const rank = Number(summary.rank);
-  const showRank = rank <= 10;
+  const showRank = rank > 0;
   const grand = exam_columns.find((exam) => isGrand(exam.name));
 
   const pairs = [
